@@ -1,0 +1,33 @@
+{
+  "name": "bisect",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "preview": "vite preview",
+    "test:browser": "node tests/browser.mjs && node tests/curved.mjs && node tests/observation.mjs && node tests/review.mjs && node tests/watermelon.mjs && node tests/weighing.mjs && node tests/apple.mjs && node tests/carrot.mjs && node tests/avocado.mjs && node tests/levels.mjs && node tests/match.mjs",
+    "test:pwa": "node tests/pwa.mjs",
+    "test:endurance": "node tests/endurance.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.19.3",
+    "lucide-react": "^0.545.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.180.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.2",
+    "vitest": "^4.0.0",
+    "@playwright/test": "^1.56.1"
+  },
+  "packageManager": "pnpm@11.5.3+sha512.7ac1c919341c213a34dc0d02afb7143c5c26ac26ee8c4782deea821b8ac64d2134a081fd8941dae6e29bbb48f58dfc2b7fbceeccc07cb2f09d219d342a4969ed"
+}

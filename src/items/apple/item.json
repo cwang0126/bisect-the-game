@@ -1,0 +1,20 @@
+{
+  "id": "apple",
+  "name": { "zh": "苹果", "en": "Apple" },
+  "version": 1,
+  "format": 1,
+  "generator": "lobed-apple",
+  "thumbnail": "thumbnail.svg",
+  "unit": "dm",
+  "axis": "+Y",
+  "collision": "convex-hull-per-piece",
+  "levelSeed": 42,
+  "difficulty": 1.2,
+  "massRangeG": [120, 340],
+  "radius": [0.36, 0.435],
+  "heightRatio": [0.92, 1.08],
+  "widthBias": [-0.06, 0.06],
+  "friction": 0.73,
+  "restitution": 0.14,
+  "effects": "apple"
+}

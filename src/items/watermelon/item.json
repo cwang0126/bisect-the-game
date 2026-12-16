@@ -1,0 +1,16 @@
+{
+  "id": "watermelon",
+  "version": 1,
+  "format": 1,
+  "name": { "zh": "西瓜", "en": "Watermelon" },
+  "generator": "layered-ellipsoid",
+  "unit": "dm",
+  "rind": "/ink-rind.jpg",
+  "difficulty": 1,
+  "friction": 0.8,
+  "restitution": 0.11,
+  "massRangeG": [3000, 5800],
+  "levelSeed": 42,
+  "radii": [1.27, 0.94, 0.96],
+  "radiiVariation": [0.108, 0.052, 0.052]
+}

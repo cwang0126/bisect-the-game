@@ -1,0 +1,6 @@
+{
+  "unit": "g/dm³",
+  "peel": { "density": 930, "material": 0, "fraction": 0.023 },
+  "flesh": { "density": 812, "material": 1, "variation": 24 },
+  "core": { "density": 1015, "material": 2, "radii": [0.29, 0.49, 0.29], "offsetLimit": [0.115, 0.05, 0.095] }
+}

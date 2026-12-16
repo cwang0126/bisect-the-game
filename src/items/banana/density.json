@@ -1,0 +1,6 @@
+{
+  "unit": "g/dm³",
+  "density": 775,
+  "peel": { "material": 0 },
+  "flesh": { "material": 1, "fraction": 0.79 }
+}

@@ -1,0 +1,8 @@
+{
+  "unit": "g/dm³",
+  "density": 1040,
+  "variation": 35,
+  "skin": { "material": 0, "fraction": 0.92 },
+  "cortex": { "material": 1 },
+  "core": { "material": 2, "fraction": 0.45 }
+}

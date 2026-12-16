@@ -1,0 +1,12 @@
+{
+  "unit": "g/dm³",
+  "rind": { "density": 705, "variation": 32 },
+  "flesh": {
+    "density": 967,
+    "variation": 20,
+    "scale": 0.89,
+    "scaleVariation": 0.018,
+    "offset": [0.051, 0.012, -0.023],
+    "maxRelativeOffset": [0.062, 0.028, 0.034]
+  }
+}

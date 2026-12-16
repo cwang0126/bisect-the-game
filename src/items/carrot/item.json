@@ -1,0 +1,23 @@
+{
+  "id": "carrot",
+  "name": { "zh": "胡萝卜", "en": "Carrot" },
+  "version": 1,
+  "format": 1,
+  "generator": "tapered-carrot",
+  "thumbnail": "thumbnail.svg",
+  "unit": "dm",
+  "axis": "+X",
+  "collision": "segmented-convex-hulls",
+  "levelSeed": 42,
+  "difficulty": 1.5,
+  "massRangeG": [130, 415],
+  "length": [2.05, 2.55],
+  "radius": [0.24, 0.305],
+  "taper": [0.68, 0.96],
+  "bend": [-0.42, 0.42],
+  "skew": [-0.18, 0.18],
+  "oval": [0.96, 1.08],
+  "friction": 0.76,
+  "restitution": 0.13,
+  "effects": "carrot"
+}
