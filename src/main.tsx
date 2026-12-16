@@ -85,6 +85,8 @@ document.documentElement.style.setProperty(
   `url("${resolveAssetUrl(import.meta.env.BASE_URL, 'seaside-tall.jpg')}")`,
 )
 
+const noop = () => {}
+
 function getStorage(): Storage | null {
   try {
     return localStorage
@@ -723,7 +725,6 @@ function App() {
   const [settings, setSettings] = useState(() => preferences(read('bisect:feedback')))
   const [lang, setLang] = useState(() => language(read('bisect:lang')))
   const [modal, openModal] = useState<ModalKind>('')
-  const [fps, setFps] = useState(0)
   const [saveFeedback, setSaveFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [pwa, setPwa] = useState<PwaState>(() => initialPwaState())
@@ -1085,7 +1086,7 @@ function App() {
               openModal(m)
             }}
             onToggleMute={toggleMute}
-            onStats={setFps}
+            onStats={noop}
             onUpdateMatch={handleUpdateMatch}
             onRematch={(cfg) => handleStartMatch(cfg)}
             onNewMatch={() => {
@@ -1115,7 +1116,7 @@ function App() {
           modal={modal}
           openModal={openModal}
           onToggleMute={toggleMute}
-          onStats={setFps}
+          onStats={noop}
           onResult={handleResult}
           onNavigate={(nextRoute) => navigate(nextRoute)}
           registerReset={(fn) => {
@@ -1176,10 +1177,6 @@ function App() {
                       </button>
                     ))}
                   </div>
-                  <p>
-                    {en ? 'Graphics' : '画质　·　当前'}{' '}
-                    {(route.view === 'play' || route.view === 'match') && fps ? fps : '—'} FPS
-                  </p>
                   <div className="choices">
                     {(['auto', 'low', 'high'] as const).map((q, i) => (
                       <button

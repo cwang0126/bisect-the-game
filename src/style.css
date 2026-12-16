@@ -551,6 +551,9 @@ kbd {
   margin: 14px auto 10px;
   font-size: 14px;
 }
+.settings .preferences .choices + .choices {
+  margin-top: 12px;
+}
 .settings .choices button {
   min-width: 5em;
   font-size: 16px;
