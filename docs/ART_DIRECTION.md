@@ -6,13 +6,7 @@
 
 以明亮清爽的海滨水果摊为首个主题。沿用漫画 3D 食材的清晰轮廓、饱和色块和分层明暗。保持物品的体积、内部密度和物理运动。挥刀有速度感，称重时重点展示两盘的读数。
 
-**品牌母版**　默认使用 C 版浅弧线橙片标志，游戏页、主页和浏览器标签页保持一致。[原始 Logo](../assets/images/Bisect_logo_origin.png) 作为备份，使用 `?logo=origin` 预览。
-
-| 版本 | 预览参数 | 刀光处理 |
-|---|---|---|
-| [A · 原弧线](../assets/images/Bisect_logo_citrus_slash.png) | `?logo=citrus` | 青白刀光沿明显弧线穿过字标 |
-| [B · 直线](../assets/images/Bisect_logo_citrus_straight.png) | `?logo=straight` | 直线刀光覆盖部分字母 |
-| [C · 浅弧线](../assets/images/Bisect_logo_citrus_arc.png) | `?logo=arc` | 刀光从字标后方划过，保留两端尖角、闪光和飞溅 |
+**品牌标志**　默认使用浅弧线橙片标志 [Bisect_logo_citrus_arc_512.png](../assets/images/Bisect_logo_citrus_arc_512.png)（刀光从字标后方划过，保留两端尖角、闪光与飞溅），游戏页、主页和浏览器标签页保持一致；[原始标志](../public/logo.png) 可通过 `?logo=origin` 预览。
 
 ## 首个主题 · 海滨水果摊
 
@@ -60,6 +54,6 @@
 
 关键英文语音可用 Ready、Slice、So Close、Perfect Bisect。队伍胜利短暂欢呼，避免每次操作都播报。
 
-音乐、效果音、播报和震动分别可控。用户关闭声音或设备不支持震动时，保留视觉反馈。首次语言按浏览器选择中文或英文，设置中可切换。建议提供减少震动、闪光与镜头运动的选项。
+音乐、效果音、播报和震动分别可控。用户关闭声音或设备不支持震动时，保留视觉反馈。首次语言按浏览器选择中文或英文，设置中可切换，并自动响应系统的减少动态效果偏好（`prefers-reduced-motion`）。
 
 性能紧张时先取消景深、额外光效和密集飞溅，改用烘焙背景与接触阴影。保留食材轮廓、切面组织、简化刀光、读数与操作反馈。高画质也要通过持续帧时间测试。

@@ -269,7 +269,7 @@ export function loadSave(store: StorageLike | null, options?: { allowShortTime?:
     // Keep sanitized defaults if storage is unreadable or corrupted.
   }
 
-  // Migrate pre-P6 Chapter 1 best scores if absent or higher than stored record.
+  // Migrate legacy Chapter 1 best scores if absent or higher than stored record.
   for (const [levelId, key, kind] of legacyChapterOneKeys) {
     try {
       const raw = store.getItem(key)

@@ -27,9 +27,7 @@ import { createMatch, type MatchConfig, type MatchState } from './match'
 
 const MatchSetup = lazy(() => import('./MatchSetup').then((m) => ({ default: m.MatchSetup })))
 const MatchPlay = lazy(() => import('./MatchPlay').then((m) => ({ default: m.MatchPlay })))
-import citrus from '../assets/images/Bisect_logo_citrus_slash.png'
 import arc from '../assets/images/Bisect_logo_citrus_arc_512.png'
-import straight from '../assets/images/Bisect_logo_citrus_straight.png'
 import { thresholds, type Chapter, type Result } from './model'
 import {
   items,
@@ -72,8 +70,6 @@ import {
 
 const logoVariant = new URLSearchParams(location.search).get('logo')
 const variants = new Map([
-  ['citrus', citrus],
-  ['straight', straight],
   ['arc', arc],
   ['origin', resolveAssetUrl(import.meta.env.BASE_URL, 'logo.png')],
 ])

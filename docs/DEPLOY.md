@@ -29,7 +29,7 @@ pnpm install --frozen-lockfile &&
   pnpm exec vite preview
 ```
 
-任一步失败就停止发布，避免上传上一次留下的产物。打开终端打印的本地地址，按[测试计划](TEST_PLAN.md)运行当前阶段已实现的浏览器测试和真机检查。P1 至少验证场景加载、抓取、旋转、落地和镜头操作。正式发布前完成完整发布清单。
+任一步失败就停止发布，避免上传上一次留下的产物。打开终端打印的本地地址，按[测试计划](TEST_PLAN.md)运行自动化浏览器测试并完成发布清单核验。
 
 确认预览通过后按 Ctrl+C 停止服务。用以下命令检查文件数量和超限资源。
 
@@ -51,7 +51,7 @@ find dist -type f -size +26214400c -print
 | 设置 | 建议值 |
 |---|---|
 | Project name | `bisect-the-game`，以实际可用名称为准 |
-| Production branch | 选择实际发布分支，例如 `main` |
+| Production branch | 选择实际发布分支，例如 `master` |
 | Framework preset | 选择 React (Vite)，也可手动填写下面两项 |
 | Build command | `pnpm run build` |
 | Build output directory | `dist` |
@@ -82,7 +82,7 @@ find dist -type f -size +26214400c -print
 
 ```sh
 out=$(mktemp -d) &&
-  pnpm run build --base=/bisect-the-game/ --outDir="$out" &&
+  pnpm exec vite build --base=/bisect-the-game/ --outDir="$out" &&
   pnpm exec vite preview --base=/bisect-the-game/ --outDir="$out" --port 4173 --strictPort
 ```
 
@@ -91,11 +91,12 @@ out=$(mktemp -d) &&
 ### 创建手动发布工作流
 
 1. 将仓库设为 Public 后，在 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
-2. 将下面内容保存为 `.github/workflows/pages.yml`，提交到默认分支。工作流只在手动触发时发布。构建使用所选分支已推送的代码。
+2. 仓库已提供 [`.github/workflows/pages.yml`](../.github/workflows/pages.yml)，只在手动触发时发布，构建使用所选分支已推送的代码：
 3. 在 **Actions → Deploy Bisect → Run workflow** 选择包含该工作流的已验收分支，确认运行。若环境有分支限制，使用获准发布的分支。
 
 ```yaml
 name: Deploy Bisect
+
 on:
   workflow_dispatch:
 
@@ -121,8 +122,9 @@ jobs:
           node-version: '22.22.2'
       - run: npm install --global pnpm@11.5.3
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
-      - run: pnpm run build --base=/bisect-the-game/
+      - run: pnpm run typecheck
+      - run: pnpm run test
+      - run: pnpm exec vite build --base=/bisect-the-game/ --emptyOutDir
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

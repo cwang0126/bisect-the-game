@@ -117,7 +117,7 @@ describe('solo campaign storage and sequential unlocks', () => {
     expect(highestUnlocked(save).id).toBe('3-5')
   })
 
-  test('migrates pre-P6 chapter 1 records while isolating old P2 banana sample', () => {
+  test('migrates legacy chapter 1 records while isolating legacy banana test key', () => {
     const store = memoryStorage({
       best: '94.69',
       'best:apple:42': '110.59',
