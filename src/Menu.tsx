@@ -3,6 +3,7 @@ import type { Language } from './language'
 import { maxCampaignStars, type LevelConfig } from './levels'
 import type { Kind } from './scenario'
 import { highestUnlocked, totalStars, type SaveData } from './storage'
+import { APP_VERSION } from './version'
 import appleIcon from './items/apple/thumbnail.svg'
 import carrotIcon from './items/carrot/thumbnail.svg'
 import avocadoIcon from './items/avocado/thumbnail.svg'
@@ -176,6 +177,10 @@ export function Menu({
           </div>
         </div>
       </div>
+
+      <span className="menu-version" aria-label={en ? `Version ${APP_VERSION}` : `当前版本 ${APP_VERSION}`}>
+        {APP_VERSION}
+      </span>
     </section>
   )
 }

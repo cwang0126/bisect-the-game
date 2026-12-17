@@ -647,7 +647,8 @@ kbd {
   }
   .settings h2,
   .settings > button,
-  .settings .save-tools {
+  .settings .save-tools,
+  .settings .settings-version {
     grid-column: 1 / -1;
     justify-self: center;
   }
@@ -805,4 +806,24 @@ kbd {
 .pwa-status button {
   font-size: 13px;
   padding: 0.42em 0.8em 0.5em;
+}
+.settings-version {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #36527d;
+}
+.version-pill {
+  padding: 0.16em 0.62em;
+  border-radius: 999px;
+  background: #fff4d1;
+  border: 1.5px solid #e0b467;
+  color: #6e3d06;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
 }

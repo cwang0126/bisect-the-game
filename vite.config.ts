@@ -207,6 +207,9 @@ self.addEventListener('fetch', (event) => {
 }
 
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+  },
   plugins: [bisectPwaPlugin()],
   build: {
     emptyOutDir: false,

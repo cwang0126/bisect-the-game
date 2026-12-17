@@ -7,6 +7,7 @@ import { Scale } from './Scale'
 import { nextToolCount, type Tool } from './tools'
 import { ToolPanel } from './ToolPanel'
 import { labels, language, type Language } from './language'
+import { APP_VERSION } from './version'
 import {
   preferences,
   configure,
@@ -1323,6 +1324,13 @@ function App() {
                     {en ? 'Restart' : '重新开始'}
                   </button>
                 )}
+                <div
+                  className="settings-version"
+                  aria-label={en ? `Version ${APP_VERSION}` : `当前版本 ${APP_VERSION}`}
+                >
+                  <span>{en ? 'Version' : '版本'}</span>
+                  <span className="version-pill">{APP_VERSION}</span>
+                </div>
               </div>
             )}
           </section>
