@@ -1,5 +1,7 @@
 # Bisect
 
+[![Deploy Bisect](https://github.com/cwang0126/bisect-the-game/actions/workflows/pages.yml/badge.svg?branch=master)](https://github.com/cwang0126/bisect-the-game/actions/workflows/pages.yml)
+
 <img src="assets/images/Bisect_logo_citrus_arc_512.png" width="180" alt="Bisect">
 
 把食材放稳在菜板上，观察它如何倾倒，找好角度，挥出一刀。两块放上精度为 0.01 g 的秤，你能切到一样重吗？
