@@ -5,8 +5,12 @@
   --unit: min(1vw, 1.78dvh);
   --size: clamp(46px, calc(4.35 * var(--unit)), 66px);
   --edge: clamp(14px, 1.65vw, 32px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --top-gap: 12px;
+  --top-extra: 0px;
+  --top-inset: max(14px, calc(var(--safe-top) + var(--top-gap) + var(--top-extra)));
   --bottom: max(3.2dvh, env(safe-area-inset-bottom, 0px));
-  --top: max(2.6dvh, env(safe-area-inset-top, 0px));
+  --top: max(2.6dvh, calc(var(--safe-top) + var(--top-gap) + var(--top-extra)));
   --depth: clamp(3px, 0.38vw, 6px);
   --line: clamp(2px, 0.2vw, 3.5px);
   font-family: 'PingFang SC', 'Microsoft YaHei', 'Arial Rounded MT Bold', system-ui, sans-serif;
@@ -222,7 +226,7 @@ nav,
 }
 .logo.citrus {
   width: clamp(120px, calc(14.6 * var(--unit)), 226px);
-  top: max(1.4dvh, env(safe-area-inset-top));
+  top: max(1.4dvh, calc(var(--safe-top) + var(--top-gap) + var(--top-extra)));
 }
 .level,
 .controls,
@@ -361,7 +365,7 @@ kbd {
   place-items: center;
   isolation: isolate;
   padding:
-    max(14px, env(safe-area-inset-top))
+    var(--top-inset)
     max(14px, env(safe-area-inset-right))
     max(14px, env(safe-area-inset-bottom))
     max(14px, env(safe-area-inset-left));
@@ -451,7 +455,7 @@ kbd {
   .logo {
     width: clamp(78px, 22vw, 134px);
     left: max(1vw, env(safe-area-inset-left));
-    top: calc(var(--top) - 2dvh);
+    top: calc(var(--top) - 0.6dvh);
   }
   .logo.citrus {
     width: clamp(90px, 25vw, 158px);
@@ -500,6 +504,11 @@ kbd {
   }
   .placement button {
     padding: 0.56em 0.77em 0.69em;
+  }
+}
+@media (display-mode: standalone) and (pointer: coarse) and (orientation: portrait) {
+  :root {
+    --top-extra: 16px;
   }
 }
 @media (max-aspect-ratio: 3/4) {
@@ -598,10 +607,6 @@ kbd {
   cursor: pointer;
   touch-action: none;
 }
-.mixer input[type='checkbox'] {
-  width: 21px;
-  height: 21px;
-}
 .mixer span {
   text-align: right;
   font-size: 14px;
@@ -646,7 +651,6 @@ kbd {
     gap: 0 14px;
   }
   .settings h2,
-  .settings > button,
   .settings .save-tools,
   .settings .settings-version {
     grid-column: 1 / -1;

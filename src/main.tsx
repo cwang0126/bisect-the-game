@@ -132,7 +132,6 @@ type PlayProps = {
   onStats: (fps: number) => void
   onResult: (scenario: Scenario, result: Result) => { unlockedNext: LevelConfig | null; isNewBest: boolean }
   onNavigate: (route: Route) => void
-  registerReset: (fn: (() => void) | null) => void
   registerQuality: (fn: ((q: Quality) => void) | null) => void
 }
 
@@ -148,7 +147,6 @@ function Play({
   onStats,
   onResult,
   onNavigate,
-  registerReset,
   registerQuality,
 }: PlayProps) {
   const scene = useRef<HTMLCanvasElement>(null),
@@ -351,11 +349,6 @@ function Play({
     setUsed(0)
     select('slice')
   }
-
-  useEffect(() => {
-    registerReset(reset)
-    return () => registerReset(null)
-  })
 
   const best = practice
     ? readPracticeBest(getStorage(), save, kind, scenario.seed)
@@ -741,7 +734,6 @@ function App() {
   const pwaRef = useRef<PwaController | null>(null)
   const importInputRef = useRef<HTMLInputElement>(null)
 
-  const resetRef = useRef<(() => void) | null>(null)
   const qualityCallback = useRef<((q: Quality) => void) | null>(null)
   const saveRef = useRef(save)
   saveRef.current = save
@@ -789,7 +781,7 @@ function App() {
   }, [en])
 
   useEffect(() => {
-    configure(settings, muted)
+    configure({ ...settings, voice: 0, vibration: false }, muted)
   }, [settings, muted])
 
   useEffect(() => {
@@ -800,6 +792,11 @@ function App() {
       pwaRef.current = null
     }
   }, [])
+
+  useEffect(() => {
+    if (!pwa.updateReady || modal !== '' || !isSafeUpdateView(route.view)) return
+    pwaRef.current?.applyUpdate({ auto: true })
+  }, [pwa.updateReady, route.view, modal])
 
   useEffect(() => {
     window.addEventListener('pointerdown', unlock)
@@ -1129,9 +1126,6 @@ function App() {
           onStats={noop}
           onResult={handleResult}
           onNavigate={(nextRoute) => navigate(nextRoute)}
-          registerReset={(fn) => {
-            resetRef.current = fn
-          }}
           registerQuality={(fn) => {
             qualityCallback.current = fn
           }}
@@ -1203,9 +1197,9 @@ function App() {
                   </p>
                 </div>
                 <div className="mixer">
-                  {(['music', 'effects', 'voice'] as const).map((key, i) => (
+                  {(['music', 'effects'] as const).map((key, i) => (
                     <label key={key}>
-                      {(en ? ['Music', 'Effects', 'Voice (EN)'] : ['音乐', '效果音', '英文播报'])[i]}
+                      {(en ? ['Music', 'Effects'] : ['音乐', '效果音'])[i]}
                       <input
                         type="range"
                         min="0"
@@ -1217,16 +1211,6 @@ function App() {
                       <span>{settings[key]}%</span>
                     </label>
                   ))}
-                  <label>
-                    {en ? 'Vibration' : '震动'}
-                    <input
-                      type="checkbox"
-                      checked={settings.vibration}
-                      disabled={!navigator.vibrate}
-                      onChange={(e) => adjust({ ...settings, vibration: e.target.checked })}
-                    />
-                    {!navigator.vibrate && <span>{en ? 'N/A' : '不支持'}</span>}
-                  </label>
                   {muted && <p>{en ? 'Sound is muted' : '当前已静音'}</p>}
                 </div>
                 <div className="save-tools">
@@ -1318,12 +1302,6 @@ function App() {
                     )}
                   </div>
                 </div>
-                {route.view === 'play' && (
-                  <button onClick={() => resetRef.current?.()}>
-                    <Icon name="retry" />
-                    {en ? 'Restart' : '重新开始'}
-                  </button>
-                )}
                 <div
                   className="settings-version"
                   aria-label={en ? `Version ${APP_VERSION}` : `当前版本 ${APP_VERSION}`}

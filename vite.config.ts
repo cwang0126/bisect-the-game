@@ -129,7 +129,7 @@ self.addEventListener('message', (event) => {
   const data = event.data
   if (!data || typeof data !== 'object') return
   if (data.type === 'APPLY_UPDATE') {
-    self.skipWaiting()
+    event.waitUntil(self.skipWaiting())
     return
   }
   if (data.type === 'GET_CACHE_STATUS' && event.ports && event.ports[0]) {
@@ -158,6 +158,28 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url)
   if (url.origin !== self.location.origin) return
   if (!url.href.startsWith(self.registration.scope)) return
+
+  if (url.pathname.endsWith('/sw.js')) return
+
+  if (url.pathname.endsWith('/offline-manifest.json')) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE_NAME)
+        try {
+          const fresh = await fetch(req, { cache: 'no-cache' })
+          if (fresh.ok && fresh.type === 'basic') {
+            cache.put(req, fresh.clone()).catch(() => {})
+          }
+          return fresh
+        } catch {
+          const hit = await cache.match(req)
+          if (hit) return hit
+          throw new Error('offline-manifest unavailable offline')
+        }
+      })(),
+    )
+    return
+  }
 
   if (req.mode === 'navigate') {
     event.respondWith(

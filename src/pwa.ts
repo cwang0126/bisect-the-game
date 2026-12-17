@@ -66,8 +66,54 @@ function queryWorkerStatus(worker: ServiceWorker): Promise<CacheStatusReply | nu
   })
 }
 
+export const AUTO_RELOAD_STORAGE_KEY = 'bisect:pwa-auto-reload-at'
+export const AUTO_RELOAD_COOLDOWN_MS = 15_000
+const UPDATE_CHECK_COOLDOWN_MS = 30_000
+
+/**
+ * Prevents automatic reload loops if a browser repeatedly reports a waiting
+ * worker shortly after reloading. Manual updates bypass this guard.
+ */
+export function shouldAutoReloadForUpdate(
+  storage: Pick<Storage, 'getItem'> | null,
+  nowMs: number,
+  cooldownMs = AUTO_RELOAD_COOLDOWN_MS,
+): boolean {
+  if (!storage) return true
+  try {
+    const raw = storage.getItem(AUTO_RELOAD_STORAGE_KEY)
+    if (!raw) return true
+    const last = Number(raw)
+    if (!Number.isFinite(last)) return true
+    return nowMs - last >= cooldownMs
+  } catch {
+    return true
+  }
+}
+
+export function markAutoReloadForUpdate(
+  storage: Pick<Storage, 'setItem'> | null,
+  nowMs: number,
+): void {
+  if (!storage) return
+  try {
+    storage.setItem(AUTO_RELOAD_STORAGE_KEY, String(nowMs))
+  } catch {
+    /* Session storage may be blocked in strict privacy modes. */
+  }
+}
+
+function getSessionStorage(): Storage | null {
+  try {
+    return typeof window !== 'undefined' ? window.sessionStorage : null
+  } catch {
+    return null
+  }
+}
+
 export type PwaController = {
-  applyUpdate: () => void
+  applyUpdate: (options?: { auto?: boolean }) => boolean
+  checkForUpdate: (force?: boolean) => void
   promptInstall: () => Promise<boolean>
   dispose: () => void
 }
@@ -78,6 +124,8 @@ export function startPwa(onChange: (state: PwaState) => void): PwaController {
   let registration: ServiceWorkerRegistration | null = null
   let deferredInstall: BeforeInstallPromptEvent | null = null
   let reloading = false
+  let hasReloaded = false
+  let lastCheckAt = 0
 
   const emit = (patch: Partial<PwaState>) => {
     if (!alive) return
@@ -85,8 +133,35 @@ export function startPwa(onChange: (state: PwaState) => void): PwaController {
     onChange(state)
   }
 
-  const onOnline = () => emit({ online: true })
+  const triggerReload = () => {
+    if (hasReloaded) return
+    hasReloaded = true
+    window.location.reload()
+  }
+
+  const checkForUpdate = (force = false) => {
+    if (!alive || !registration) return
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return
+    const now = Date.now()
+    if (!force && now - lastCheckAt < UPDATE_CHECK_COOLDOWN_MS) return
+    lastCheckAt = now
+    void registration.update().catch(() => {
+      /* Ignore transient network failures during background update checks. */
+    })
+  }
+
+  const onOnline = () => {
+    emit({ online: true })
+    checkForUpdate(true)
+  }
   const onOffline = () => emit({ online: false })
+  const onVisibilityChange = () => {
+    if (document.visibilityState === 'visible') checkForUpdate(false)
+  }
+  const onPageShow = (e: PageTransitionEvent) => {
+    if (e.persisted) checkForUpdate(true)
+  }
+  const onFocus = () => checkForUpdate(false)
   const onBeforeInstall = (e: Event) => {
     e.preventDefault()
     deferredInstall = e as BeforeInstallPromptEvent
@@ -99,6 +174,9 @@ export function startPwa(onChange: (state: PwaState) => void): PwaController {
 
   window.addEventListener('online', onOnline)
   window.addEventListener('offline', onOffline)
+  window.addEventListener('pageshow', onPageShow)
+  window.addEventListener('focus', onFocus)
+  document.addEventListener('visibilitychange', onVisibilityChange)
   window.addEventListener('beforeinstallprompt', onBeforeInstall)
   window.addEventListener('appinstalled', onInstalled)
 
@@ -117,7 +195,7 @@ export function startPwa(onChange: (state: PwaState) => void): PwaController {
 
   const onControllerChange = () => {
     if (reloading) {
-      window.location.reload()
+      triggerReload()
       return
     }
     if (registration) void verifyCache(registration)
@@ -127,7 +205,10 @@ export function startPwa(onChange: (state: PwaState) => void): PwaController {
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange)
     const swUrl = resolveAssetUrl(import.meta.env.BASE_URL, 'sw.js')
     void navigator.serviceWorker
-      .register(swUrl, { scope: import.meta.env.BASE_URL })
+      .register(swUrl, {
+        scope: import.meta.env.BASE_URL,
+        updateViaCache: 'none',
+      })
       .then((reg) => {
         if (!alive) return
         registration = reg
@@ -144,12 +225,17 @@ export function startPwa(onChange: (state: PwaState) => void): PwaController {
             if (sw.state === 'installed' && navigator.serviceWorker.controller) {
               emit({ updateReady: true })
             } else if (sw.state === 'activated') {
+              if (reloading) {
+                triggerReload()
+                return
+              }
               void verifyCache(reg)
             }
           })
         }
         trackInstalling(reg.installing)
         reg.addEventListener('updatefound', () => trackInstalling(reg.installing))
+        checkForUpdate(true)
       })
       .catch(() => {
         /* Service worker registration is optional in unsupported contexts. */
@@ -157,11 +243,23 @@ export function startPwa(onChange: (state: PwaState) => void): PwaController {
   }
 
   return {
-    applyUpdate() {
-      if (!registration?.waiting) return
+    applyUpdate(options) {
+      const waiting = registration?.waiting
+      if (!waiting || reloading) return false
+      if (options?.auto) {
+        const storage = getSessionStorage()
+        const now = Date.now()
+        if (!shouldAutoReloadForUpdate(storage, now)) return false
+        markAutoReloadForUpdate(storage, now)
+      }
       reloading = true
-      registration.waiting.postMessage({ type: 'APPLY_UPDATE' })
+      waiting.addEventListener('statechange', () => {
+        if (reloading && waiting.state === 'activated') triggerReload()
+      })
+      waiting.postMessage({ type: 'APPLY_UPDATE' })
+      return true
     },
+    checkForUpdate,
     async promptInstall() {
       if (!deferredInstall) return false
       try {
@@ -181,6 +279,9 @@ export function startPwa(onChange: (state: PwaState) => void): PwaController {
       alive = false
       window.removeEventListener('online', onOnline)
       window.removeEventListener('offline', onOffline)
+      window.removeEventListener('pageshow', onPageShow)
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       window.removeEventListener('beforeinstallprompt', onBeforeInstall)
       window.removeEventListener('appinstalled', onInstalled)
       if ('serviceWorker' in navigator) {

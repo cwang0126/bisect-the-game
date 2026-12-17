@@ -1,7 +1,7 @@
 {
   "name": "Bisect · 一刀平分",
   "short_name": "Bisect",
-  "description": "3D physics fruit-bisecting game with 0.01 g precision scales, 15 solo levels, and local multiplayer.",
+  "description": "3D physics fruit-bisecting game with 0.01 g precision scales, 25 solo levels, and local multiplayer.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
