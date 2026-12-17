@@ -8,7 +8,7 @@ import {
   type MatchHistoryEntry,
   type MatchState,
 } from './match'
-import { thresholds, type Chapter, type Result } from './model'
+import { MAX_SCORE, thresholds, type Chapter, type Result } from './model'
 import { items, kinds, type Kind, type Scenario } from './scenario'
 
 export const SAVE_KEY = 'bisect:save:v1'
@@ -55,13 +55,15 @@ export type SaveEnvelope = {
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem'> &
   Partial<Pick<Storage, 'removeItem' | 'length' | 'key'>>
 
-const legacyChapterOneKeys: readonly [string, string, Kind][] = [
-  ['1-1', 'best', 'watermelon'],
-  ['1-2', 'best:apple:42', 'apple'],
-  ['1-3', 'best:carrot:42', 'carrot'],
-  ['1-4', 'best:avocado:42', 'avocado'],
-  ['1-5', 'best:banana:v1:42', 'banana'],
+const legacyLevelKeys: readonly [string, string, Kind, Chapter][] = [
+  ['1-1', 'best', 'watermelon', 1],
+  ['1-2', 'best:apple:42', 'apple', 1],
+  ['1-5', 'best:carrot:42', 'carrot', 1],
+  ['3-3', 'best:avocado:42', 'avocado', 3],
+  ['4-1', 'best:banana:v1:42', 'banana', 4],
 ]
+
+const legacyCanonicalIds = new Set(legacyLevelKeys.map(([levelId]) => levelId))
 
 export function currentContentVersions(): Record<Kind, number> {
   const versions = {} as Record<Kind, number>
@@ -98,7 +100,7 @@ function finiteNonNeg(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0
 }
 
-function sanitizeRecord(raw: unknown, maxPoints = 300): LevelRecord | null {
+function sanitizeRecord(raw: unknown, maxPoints = MAX_SCORE): LevelRecord | null {
   if (!raw || typeof raw !== 'object') return null
   const r = raw as Record<string, unknown>
   if (!finiteNonNeg(r.bestPoints) || r.bestPoints > maxPoints + 0.001) return null
@@ -236,8 +238,7 @@ export function loadSave(store: StorageLike | null, options?: { allowShortTime?:
       if (parsed && (parsed.version === 1 || parsed.version === SAVE_VERSION)) {
         if (parsed.levels && typeof parsed.levels === 'object') {
           for (const level of campaign) {
-            const maxPts = 100 * items[level.kind].difficulty
-            const rec = sanitizeRecord((parsed.levels as Record<string, unknown>)[level.id], maxPts)
+            const rec = sanitizeRecord((parsed.levels as Record<string, unknown>)[level.id], MAX_SCORE)
             if (rec) save.levels[level.id] = rec
           }
         }
@@ -265,16 +266,16 @@ export function loadSave(store: StorageLike | null, options?: { allowShortTime?:
     // Keep sanitized defaults if storage is unreadable or corrupted.
   }
 
-  // Migrate legacy Chapter 1 best scores if absent or higher than stored record.
-  for (const [levelId, key, kind] of legacyChapterOneKeys) {
+  // Migrate legacy fruit best scores if absent or higher than stored record.
+  for (const [levelId, key, kind, chapter] of legacyLevelKeys) {
     try {
       const raw = store.getItem(key)
       if (!raw) continue
       const pts = Number(raw)
-      if (!Number.isFinite(pts) || pts <= 0) continue
+      if (!Number.isFinite(pts) || pts <= 0 || pts > MAX_SCORE + 0.001) continue
       const rounded = Math.round(pts * 100) / 100
       const cp = Math.round(rounded * 100)
-      const stars = thresholds(items[kind].difficulty, 1).filter((min) => cp >= Math.round(min * 100)).length
+      const stars = thresholds(chapter).filter((min) => cp >= Math.round(min * 100)).length
       const existing = save.levels[levelId]
       if (!existing || Math.round(rounded * 100) > Math.round(existing.bestPoints * 100)) {
         save.levels[levelId] = {
@@ -409,7 +410,7 @@ export function writeLegacyBest(
   points: number,
 ) {
   if (!store) return
-  if (!scenario.practice && scenario.levelId && !scenario.levelId.startsWith('1-')) return
+  if (!scenario.practice && scenario.levelId && !legacyCanonicalIds.has(scenario.levelId)) return
   const key = legacyBestKey(scenario)
   try {
     const prev = Number(store.getItem(key)) || 0
@@ -570,7 +571,7 @@ export function validateSaveImport(
           },
         }
       }
-      const rec = sanitizeRecord(rawRec, 100 * items[cfg.kind].difficulty)
+      const rec = sanitizeRecord(rawRec, MAX_SCORE)
       if (!rec) {
         return {
           ok: false,
@@ -604,8 +605,7 @@ export function validateSaveImport(
           },
         }
       }
-      const maxPts = 100 * items[match[1] as Kind].difficulty
-      if (!finiteNonNeg(val) || val > maxPts + 0.001) {
+      if (!finiteNonNeg(val) || val > MAX_SCORE + 0.001) {
         return {
           ok: false,
           error: {
@@ -673,8 +673,8 @@ export function commitImportedSave(
 ): boolean {
   if (!persistSave(store, save)) return false
   if (store) {
-    // Sync legacy Chapter 1 keys so older readers stay consistent.
-    for (const [levelId, key] of legacyChapterOneKeys) {
+    // Sync legacy fruit keys so older readers stay consistent.
+    for (const [levelId, key] of legacyLevelKeys) {
       const rec = save.levels[levelId]
       try {
         if (rec) store.setItem(key, String(rec.bestPoints))
@@ -704,7 +704,7 @@ export function commitImportedSave(
 export function resetProgress(store: StorageLike | null): { save: SaveData; persisted: boolean } {
   const fresh = emptySave()
   if (store) {
-    const keysToRemove = new Set<string>(legacyChapterOneKeys.map(([, key]) => key))
+    const keysToRemove = new Set<string>(legacyLevelKeys.map(([, key]) => key))
     try {
       if (typeof store.length === 'number' && typeof store.key === 'function') {
         for (let i = 0; i < store.length; i++) {

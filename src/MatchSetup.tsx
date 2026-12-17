@@ -28,7 +28,7 @@ import {
   type MatchState,
   type ScoringMode,
 } from './match'
-import { classicKinds, items, kinds, randomSeed, type Kind } from './scenario'
+import { items, kinds, randomSeed, type Kind } from './scenario'
 
 type Props = {
   lang: Language
@@ -650,27 +650,22 @@ export function MatchSetup({
               </span>
               <div className="roster-btns">
                 <button
-                  className="mini-btn"
-                  onClick={() => setConfig((prev) => ({ ...prev, itemPool: [...kinds] }))}
-                >
-                  {en ? 'All' : '全选'}
-                </button>
-                <button
-                  className="mini-btn"
-                  onClick={() => setConfig((prev) => ({ ...prev, itemPool: [...classicKinds] }))}
-                >
-                  {en ? 'Classic 5' : '经典 5 蔬果'}
-                </button>
-                <button
-                  className="mini-btn"
+                  className={'mini-btn' + (config.itemPool.length === kinds.length ? ' active' : '')}
+                  aria-pressed={config.itemPool.length === kinds.length}
                   onClick={() =>
                     setConfig((prev) => ({
                       ...prev,
-                      itemPool: kinds.filter((k) => !(classicKinds as readonly string[]).includes(k)),
+                      itemPool: prev.itemPool.length === kinds.length ? [] : [...kinds],
                     }))
                   }
                 >
-                  {en ? 'Everyday 15' : '扩展 15 日常'}
+                  {config.itemPool.length === kinds.length
+                    ? en
+                      ? 'Deselect all'
+                      : '取消全选'
+                    : en
+                      ? 'Select all'
+                      : '全选'}
                 </button>
               </div>
             </div>

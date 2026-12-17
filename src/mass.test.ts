@@ -21,5 +21,5 @@ test('PERFECT uses the two conserved readings and the physical fragment count', 
   const [a, b] = allocateMass(10000, [50.004, 49.996])
   expect(score(a, b)).toMatchObject({ diff: 0, grade: 'PERFECT', points: 100 })
   expect(score(a, b, 10000, 1, 3).grade).toBe('SSS')
-  expect(score(5001, 5000)).toMatchObject({ diff: 1, grade: 'SSS', points: 99.95 })
+  expect(score(5001, 5000)).toMatchObject({ diff: 1, grade: 'SSS', points: 99.98 })
 })

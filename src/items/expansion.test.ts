@@ -263,8 +263,8 @@ describe('End-to-end integration across all 15 expansion items', () => {
     expect(imported.ok).toBe(true)
     if (imported.ok) {
       expect(Object.keys(imported.save.practice)).toHaveLength(15)
-      expect(imported.save.practice['soccer-ball:42']).toBe(130)
-      expect(imported.save.practice['daruma-tumbler:42']).toBe(220)
+      expect(imported.save.practice['soccer-ball:42']).toBe(100)
+      expect(imported.save.practice['daruma-tumbler:42']).toBe(100)
     }
   }, 15000)
 

@@ -1,8 +1,7 @@
-import { useState } from 'react'
 import { Icon } from './icons'
 import type { Language } from './language'
 import { FruitBadge } from './Menu'
-import { itemCategories, items, kinds, type ItemCategory, type Kind } from './scenario'
+import { items, kinds, type Kind } from './scenario'
 import type { SaveData } from './storage'
 
 const traits: Record<Kind, { zh: string; en: string }> = {
@@ -105,13 +104,12 @@ function bestPracticeForKind(save: SaveData, kind: Kind) {
   return best
 }
 
+function formatDifficulty(d: number) {
+  return Number.isInteger(d * 10) ? d.toFixed(1) : d.toFixed(2)
+}
+
 export function PracticeSelect({ lang, save, onBack, onPractice, onSettings }: Props) {
   const en = lang === 'en'
-  const [category, setCategory] = useState<ItemCategory>('all')
-  const visibleKinds =
-    category === 'all'
-      ? kinds
-      : (itemCategories.find((c) => c.id === category)?.kinds ?? kinds)
   return (
     <section className="levels-view practice-view" aria-label={en ? 'Quick practice' : '自由练习'}>
       <header className="levels-header">
@@ -138,26 +136,13 @@ export function PracticeSelect({ lang, save, onBack, onPractice, onSettings }: P
             ? `Pick any of ${kinds.length} items to practice freely — fresh random specimen every run`
             : `任选 ${kinds.length} 种物品自由练习，不限时间与观察工具，每次随机生成全新样本`}
         </strong>
-        <span>{en ? 'Tools ∞ · No timer' : '工具 ∞ · 不限时'}</span>
+        <span>{en ? 'Tools ∞ · No timer · Max 100 pts' : '工具 ∞ · 不限时 · 满分 100'}</span>
       </p>
 
-      <div className="practice-cats" role="tablist" aria-label={en ? 'Item categories' : '物品分类'}>
-        {itemCategories.map((cat) => (
-          <button
-            key={cat.id}
-            role="tab"
-            aria-selected={category === cat.id}
-            className={'fruit-chip' + (category === cat.id ? ' active' : '')}
-            onClick={() => setCategory(cat.id)}
-          >
-            {cat.label[lang]}
-          </button>
-        ))}
-      </div>
-
       <div className="practice-grid">
-        {visibleKinds.map((kind) => {
+        {kinds.map((kind) => {
           const best = bestPracticeForKind(save, kind)
+          const diffLabel = formatDifficulty(items[kind].difficulty)
           return (
             <button
               key={kind}
@@ -166,7 +151,7 @@ export function PracticeSelect({ lang, save, onBack, onPractice, onSettings }: P
               onClick={() => onPractice(kind)}
             >
               <div className="card-top">
-                <span className="card-id">×{items[kind].difficulty.toFixed(1)}</span>
+                <span className="card-id">{en ? `Diff ${diffLabel}` : `难度 ${diffLabel}`}</span>
                 <span className="card-fruit">
                   <FruitBadge kind={kind} />
                 </span>

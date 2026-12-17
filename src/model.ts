@@ -1,49 +1,69 @@
-import { unitsPerGram } from './mass'
+export type Chapter = 1 | 2 | 3 | 4 | 5
 
-export type Chapter = 1 | 2 | 3
+export const MAX_SCORE = 100
 
-export function thresholds(multiplier: number, chapter: Chapter = 1) {
-  const first = chapter === 1 ? 35 : chapter === 2 ? 55 : 70
-  return [first, 80, 90].map((n) => Math.round(n * multiplier * 100) / 100)
+export const CHAPTER_ONE_STAR_PCT: Record<Chapter, number> = {
+  1: 35,
+  2: 45,
+  3: 55,
+  4: 65,
+  5: 70,
+}
+
+export function chapterOneStarPct(chapter: Chapter = 1) {
+  return CHAPTER_ONE_STAR_PCT[chapter]
+}
+
+/**
+ * Exponential decay base b(d) = 0.15^d.
+ * Higher item difficulty produces a smaller base and a steeper score drop per % weight difference.
+ */
+export function decayBase(difficulty = 1) {
+  return Math.pow(0.15, difficulty)
+}
+
+export function thresholds(chapter: Chapter = 1) {
+  return [chapterOneStarPct(chapter), 80, 90]
 }
 
 export function score(
   a: number,
   b: number,
   w = a + b,
-  multiplier = 1,
+  difficulty = 1,
   count = 2,
   chapter: Chapter = 1,
 ) {
   if (![a, b, w].every(Number.isSafeInteger) || !(a > 0 && b > 0 && w >= a + b))
     throw new RangeError('Invalid mass in centigrams')
+  if (!(typeof difficulty === 'number' && Number.isFinite(difficulty) && difficulty > 0))
+    throw new RangeError('Invalid difficulty')
   const diff = Math.abs(a - b)
-  const error = diff / (a + b)
+  const error = diff / w
   const loss = (w - a - b) / w
-  // Squaring the relative error keeps near-center swipes competitive.
-  const base = 95 / (1 + 20 * error ** 2) + 5 / (1 + diff / unitsPerGram)
-  const points = base * (1 - 0.2 * loss) * multiplier
+  const base = MAX_SCORE * Math.pow(decayBase(difficulty), error)
+  const points = base * (1 - 0.2 * loss)
+  const deduction = base * 0.2 * loss
+  const rounded = Math.round(points * 100) / 100
+  const centipoints = Math.round(rounded * 100)
   const grade =
     !diff && !loss && count === 2
       ? 'PERFECT'
-      : error <= 0.005
+      : rounded >= 98
         ? 'SSS'
-        : error <= 0.02
+        : rounded >= 94
           ? 'SS'
-          : error <= 0.05
+          : rounded >= 90
             ? 'S'
-            : error <= 0.1
+            : rounded >= 80
               ? 'A'
-              : error <= 0.15
+              : rounded >= 70
                 ? 'B'
-                : error <= 0.25
+                : rounded >= 50
                   ? 'C'
                   : 'D'
-  const deduction = base * 0.2 * loss * multiplier
-  const rounded = Math.round(points * 100) / 100
-  const centipoints = Math.round(rounded * 100)
   return {
-    stars: thresholds(multiplier, chapter).filter((min) => centipoints >= Math.round(min * 100)).length,
+    stars: thresholds(chapter).filter((min) => centipoints >= Math.round(min * 100)).length,
     a,
     b,
     diff,

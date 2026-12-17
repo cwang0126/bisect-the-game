@@ -1,5 +1,5 @@
 import { levelById } from './levels'
-import { thresholds } from './model'
+import { MAX_SCORE, thresholds } from './model'
 import { items, type Kind, type Scenario } from './scenario'
 
 const helpSummary: Record<Kind, { zh: string; en: string }> = {
@@ -95,7 +95,7 @@ export function labels(lang: Language, touch: boolean, scenario: Scenario) {
   const en = lang === 'en'
   const { kind, difficulty, chapter, practice, levelId } = scenario
   const item = items[kind].name[lang].toLowerCase()
-  const [one, two, three] = thresholds(difficulty, chapter)
+  const [one, two, three] = thresholds(chapter)
   const level = levelById(levelId)
   const levelHeading = level
     ? en
@@ -120,7 +120,7 @@ export function labels(lang: Language, touch: boolean, scenario: Scenario) {
           error: 'Slice failed. Try again.',
         },
         help: [
-          `${helpSummary[kind].en} Earn ${one}, ${two} or ${three} points for one, two or three stars.`,
+          `${helpSummary[kind].en} Max ${MAX_SCORE} pts (difficulty ${difficulty}). Earn ${one}, ${two} or ${three} points for one, two or three stars.`,
           touch
             ? 'Drag with two fingers to orbit. Pinch to zoom.'
             : 'Drag the background to orbit. Scroll to zoom. R resets, T looks down.',
@@ -153,7 +153,7 @@ export function labels(lang: Language, touch: boolean, scenario: Scenario) {
           error: '切割失败，已保留原物品，请重试',
         },
         help: [
-          `${helpSummary[kind].zh}满分 ${100 * difficulty} 分，达到 ${one}、${two}、${three} 分分别获得一至三星。`,
+          `${helpSummary[kind].zh}满分 ${MAX_SCORE} 分（难度系数 ${difficulty}），达到 ${one}、${two}、${three} 分分别获得一至三星。`,
           touch ? '双指拖动旋转，捏合缩放。' : '拖动空白处环绕，滚轮缩放。R 复位，T 俯视。',
           '选择「移动」或「旋转」后拖动' +
             item +

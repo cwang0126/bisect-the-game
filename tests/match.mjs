@@ -63,15 +63,16 @@ try {
   await page.locator('.preview-table').waitFor()
   assert.equal(await page.locator('.preview-table tbody tr').count(), 2)
 
-  // Empty item pool must be rejected.
+  // Default pool selects all 20 items; deselecting all must be rejected.
   await page.getByRole('tab', { name: /快捷赛/ }).click()
-  for (const fruit of ['苹果', '胡萝卜', '牛油果', '香蕉', '西瓜']) {
-    await page.locator('.pool-chips').getByRole('button', { name: fruit, exact: true }).click()
-  }
+  assert.equal(await page.locator('.pool-chips button[aria-pressed="true"]').count(), 20)
+  await page.getByRole('button', { name: '取消全选', exact: true }).click()
   await page.locator('.match-banner.error').waitFor()
   assert.equal(await page.locator('.start-match-btn').isDisabled(), true)
-
-  // Re-select Watermelon only and set 1 round PK for quick secrecy & review E2E.
+  // Clicking Select all restores all 20 items, then narrow to Watermelon only for deterministic E2E.
+  await page.getByRole('button', { name: '全选', exact: true }).click()
+  assert.equal(await page.locator('.pool-chips button[aria-pressed="true"]').count(), 20)
+  await page.getByRole('button', { name: '取消全选', exact: true }).click()
   await page.locator('.pool-chips').getByRole('button', { name: '西瓜', exact: true }).click()
   await page.getByRole('button', { name: '减少轮数' }).click() // 3 -> 2
   await page.getByRole('button', { name: '减少轮数' }).click() // 2 -> 1
@@ -261,9 +262,8 @@ try {
     for (let i = 0; i < 3; i++) await page.getByRole('button', { name: '减少轮数' }).click() // 5 -> 2
     await page.getByRole('button', { name: '随机轮换' }).click()
     // Keep Watermelon only for predictable real swipes.
-    for (const fruit of ['苹果', '胡萝卜', '牛油果', '香蕉']) {
-      await page.locator('.pool-chips').getByRole('button', { name: fruit, exact: true }).click()
-    }
+    await page.getByRole('button', { name: '取消全选', exact: true }).click()
+    await page.locator('.pool-chips').getByRole('button', { name: '西瓜', exact: true }).click()
     await page.locator('.start-match-btn').click()
 
     const playedByTeam = new Map([

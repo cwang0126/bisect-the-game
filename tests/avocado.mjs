@@ -79,7 +79,7 @@ try {
     await page.goto(new URL('?item=avocado', url).href)
     await ready()
     assert.equal(new URL(page.url()).searchParams.get('item'), 'avocado')
-    assert.match(await page.locator('.level').innerText(), /1-4[\s\S]*63/)
+    assert.match(await page.locator('.level').innerText(), /3-3[\s\S]*55/)
 
     // A miss swipe past the narrow stem neck does not consume the slice.
     await swipe(mobile ? 355 : 960, mobile ? 340 : 140, mobile ? 355 : 960, mobile ? 620 : 540)
@@ -90,9 +90,9 @@ try {
     // Center-screen vertical cut reflects the forward-tipped belly and eccentric pit.
     await slice()
     const mid = await result()
-    assert.deepEqual(mid, { cg: [16354, 10155], lost: 0, stars: 1, points: 81.82 })
+    assert.deepEqual(mid, { cg: [16354, 10155], lost: 0, stars: 0, points: 48.09 })
     const best = () => page.evaluate(() => localStorage.getItem('best:avocado:42'))
-    assert.equal(await best(), '81.82')
+    assert.equal(await best(), '48.09')
     assert.equal(await page.evaluate(() => localStorage.getItem('best')), null)
     await retry()
 
@@ -102,12 +102,12 @@ try {
     await button('关闭', 'Close').click()
     const starX = mobile ? 207 : 658
     const expectedStar = mobile
-      ? { cg: [13405, 13104], lost: 0, stars: 3, points: 172.8 }
-      : { cg: [13296, 13213], lost: 0, stars: 3, points: 175.88 }
+      ? { cg: [13405, 13104], lost: 0, stars: 3, points: 96.51 }
+      : { cg: [13296, 13213], lost: 0, stars: 3, points: 99.02 }
     await slice(starX)
     const starCut = await result()
     assert.deepEqual(starCut, expectedStar)
-    assert.ok(starCut.points > 162 && starCut.points <= 180)
+    assert.ok(starCut.points > 90 && starCut.points <= 100)
     assert.equal(await best(), String(expectedStar.points))
     console.log(
       mobile ? 'Avocado touch' : 'Avocado desktop',
@@ -155,14 +155,14 @@ try {
     else await swipe(556, 140, 756, 560)
     const oblique = await result()
     assert.equal(oblique.cg[0] + oblique.cg[1] + oblique.lost, 26509)
-    assert.equal(oblique.stars, 2)
+    assert.equal(oblique.stars, mobile ? 1 : 2)
     await retry()
 
     if (!mobile) {
       await button('俯视 T', 'Top view T').click()
       await swipe(440, 360, 860, 360)
       const lengthwise = await result()
-      assert.deepEqual(lengthwise, { cg: [13276, 13233], lost: 0, stars: 3, points: 177.28 })
+      assert.deepEqual(lengthwise, { cg: [13276, 13233], lost: 0, stars: 3, points: 99.49 })
       await retry()
     }
 

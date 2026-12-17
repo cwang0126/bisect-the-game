@@ -82,7 +82,7 @@ try {
   await swipeVertical(page, 640)
   await page.locator('.scale[data-stage="result"]').waitFor({ timeout: 15000 })
   const soloOfflineText = await page.locator('.scale').innerText()
-  assert.ok(soloOfflineText.includes('94.69'), soloOfflineText)
+  assert.ok(soloOfflineText.includes('97.30'), soloOfflineText)
   await page.getByRole('button', { name: 'Review', exact: true }).click()
   await page.locator('.reference[aria-busy="false"]').waitFor({ timeout: 15000 })
   await page.getByRole('button', { name: 'Back to results', exact: true }).click()

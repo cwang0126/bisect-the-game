@@ -68,10 +68,10 @@ try {
     await page.goto(new URL('?item=apple', url).href)
     await ready()
     assert.equal(new URL(page.url()).searchParams.get('item'), 'apple')
-    assert.match(await page.locator('.level').innerText(), /1-2[\s\S]*42/)
+    assert.match(await page.locator('.level').innerText(), /1-2[\s\S]*35/)
     await slice()
     const first = await result()
-    assert.deepEqual(first, { cg: [8591, 7876], stars: 3, points: 110.59 })
+    assert.deepEqual(first, { cg: [8591, 7876], stars: 3, points: 91.34 })
     console.log(
       mobile ? 'Apple touch' : 'Apple desktop',
       first,
@@ -80,7 +80,7 @@ try {
       ),
     )
     const best = () => page.evaluate(() => localStorage.getItem('best:apple:42'))
-    assert.equal(await best(), '110.59')
+    assert.equal(await best(), '91.34')
     assert.equal(await page.evaluate(() => localStorage.getItem('best')), null)
     await retry()
     await button('设置', 'Settings').click()
@@ -91,8 +91,8 @@ try {
       assert.deepEqual(await result(), first)
     } else {
       await slice(636)
-      assert.deepEqual(await result(), { cg: [8262, 8205], stars: 3, points: 117.79 })
-      assert.equal(await best(), '117.79')
+      assert.deepEqual(await result(), { cg: [8262, 8205], stars: 3, points: 99.28 })
+      assert.equal(await best(), '99.28')
     }
     await retry()
     const snapshot = await scene.getAttribute('data-cut')
@@ -106,7 +106,7 @@ try {
       await ready()
       await button('俯视 T', 'Top view T').click()
       await page.keyboard.press('l')
-      assert.deepEqual(await result(), mobile ? first : { cg: [8262, 8205], stars: 3, points: 117.79 })
+      assert.deepEqual(await result(), mobile ? first : { cg: [8262, 8205], stars: 3, points: 99.28 })
       assert.equal(await best(), null)
       await retry()
     }

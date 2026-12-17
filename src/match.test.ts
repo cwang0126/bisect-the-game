@@ -165,10 +165,10 @@ describe('multiplayer configuration validation & grouping (TEAM-01)', () => {
 
 describe('multiplayer scoring, scrap upset, ties, tiebreakers and idempotency (SCORE-01 & TEAM-02)', () => {
   test('scrap-loss upset (97.47 vs 99.39) decides both Points and PK modes correctly', () => {
-    const redCut = sliceInput(9006, 8994, 20000, 1, 3) // 0.12 g gap, 20 g scraps -> 97.47
-    const blueCut = sliceInput(10007, 9993, 20000, 1, 2) // 0.14 g gap, 0 g scraps -> 99.39
-    expect(redCut.result.points).toBe(97.47)
-    expect(blueCut.result.points).toBe(99.39)
+    const redCut = sliceInput(9006, 8994, 20000, 1, 3) // 0.12 g gap, 20 g scraps -> 97.89
+    const blueCut = sliceInput(10007, 9993, 20000, 1, 2) // 0.14 g gap, 0 g scraps -> 99.87
+    expect(redCut.result.points).toBe(97.89)
+    expect(blueCut.result.points).toBe(99.87)
 
     // PK mode: Blue wins +1, Red gets +0.
     const pkConfig: MatchConfig = { ...createPresetConfig('quick', 'en'), rounds: 1, scoring: 'pk', itemPool: ['watermelon'] }
@@ -182,8 +182,8 @@ describe('multiplayer scoring, scrap upset, ties, tiebreakers and idempotency (S
     const ptsConfig: MatchConfig = { ...pkConfig, scoring: 'points' }
     let pts = createMatch(ptsConfig, { scheduleSeed: 101, firstRoundItem: { kind: 'watermelon', seed: 42 } })
     pts = playFullRound(pts, { 'team-1': redCut, 'team-2': blueCut })
-    expect(pts.standings['team-1'].totalPointsCp).toBe(9747)
-    expect(pts.standings['team-2'].totalPointsCp).toBe(9939)
+    expect(pts.standings['team-1'].totalPointsCp).toBe(9789)
+    expect(pts.standings['team-2'].totalPointsCp).toBe(9987)
     expect(rankedStandings(pts)[0].teamId).toBe('team-2')
   })
 

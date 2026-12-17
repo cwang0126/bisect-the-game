@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { defaults } from './feedback'
+import { items } from './scenario'
 import { campaign, levelById } from './levels'
 import {
   advanceAfterRound,
@@ -55,7 +56,7 @@ describe('solo campaign storage and sequential unlocks', () => {
     expect(highestUnlocked(save).id).toBe('1-1')
     expect(totalStars(save)).toBe(0)
 
-    const zero = score(13000, 7000, 20000, 1, 2, 1)
+    const zero = score(16000, 4000, 20000, 1, 2, 1)
     expect(zero.stars).toBe(0)
     const miss = recordLevelResult(save, levelById('1-1')!, zero)
     save = miss.save
@@ -64,7 +65,7 @@ describe('solo campaign storage and sequential unlocks', () => {
     expect(isUnlocked(save, '1-2')).toBe(false)
     expect(save.levels['1-1'].attempts).toBe(1)
 
-    const pass = score(12500, 7500, 20000, 1, 2, 1)
+    const pass = score(13000, 7000, 20000, 1, 2, 1)
     expect(pass.stars).toBe(1)
     const cleared = recordLevelResult(save, levelById('1-1')!, pass)
     save = cleared.save
@@ -93,47 +94,40 @@ describe('solo campaign storage and sequential unlocks', () => {
     })
   })
 
-  test('unlocks all 15 levels sequentially to 45 total stars', () => {
+  test('unlocks all 25 levels sequentially to 75 total stars', () => {
     let save = emptySave()
     for (const level of campaign) {
       expect(isUnlocked(save, level.id)).toBe(true)
-      const mult =
-        level.kind === 'watermelon'
-          ? 1
-          : level.kind === 'apple'
-            ? 1.2
-            : level.kind === 'carrot'
-              ? 1.5
-              : level.kind === 'avocado'
-                ? 1.8
-                : 2
+      const mult = items[level.kind].difficulty
       const perfect = score(10000, 10000, 20000, mult, 2, level.chapter)
       save = recordLevelResult(save, level, perfect).save
     }
-    expect(totalStars(save)).toBe(45)
+    expect(totalStars(save)).toBe(75)
     expect(chapterStars(save, 1)).toBe(15)
     expect(chapterStars(save, 2)).toBe(15)
     expect(chapterStars(save, 3)).toBe(15)
-    expect(highestUnlocked(save).id).toBe('3-5')
+    expect(chapterStars(save, 4)).toBe(15)
+    expect(chapterStars(save, 5)).toBe(15)
+    expect(highestUnlocked(save).id).toBe('5-5')
   })
 
-  test('migrates legacy chapter 1 records while isolating legacy banana test key', () => {
+  test('migrates legacy fruit records while isolating legacy banana test key', () => {
     const store = memoryStorage({
       best: '94.69',
-      'best:apple:42': '110.59',
+      'best:apple:42': '91.34',
       'best:banana:42': '99.99',
-      'best:banana:v1:42': '185.27',
+      'best:banana:v1:42': '95.27',
     })
     const save = loadSave(store)
     expect(save.levels['1-1']).toMatchObject({ bestPoints: 94.69, bestStars: 3 })
-    expect(save.levels['1-2']).toMatchObject({ bestPoints: 110.59, bestStars: 3 })
-    expect(save.levels['1-5']).toMatchObject({ bestPoints: 185.27, bestStars: 3 })
+    expect(save.levels['1-2']).toMatchObject({ bestPoints: 91.34, bestStars: 3 })
+    expect(save.levels['4-1']).toMatchObject({ bestPoints: 95.27, bestStars: 3 })
     expect(isUnlocked(save, '1-2')).toBe(true)
     expect(isUnlocked(save, '1-3')).toBe(true)
     expect(isUnlocked(save, '1-4')).toBe(false)
 
     const oldOnly = loadSave(memoryStorage({ 'best:banana:42': '99.99' }))
-    expect(oldOnly.levels['1-5']).toBeUndefined()
+    expect(oldOnly.levels['4-1']).toBeUndefined()
   })
 
   test('handles persistence, practice records, legacy writes, and corrupted JSON safely', () => {
@@ -212,7 +206,7 @@ describe('unified match persistence, recovery and JSON export/import (SAVE-01)',
     expect(valid.ok).toBe(true)
     if (valid.ok) {
       expect(valid.save.levels['1-1'].bestPoints).toBe(100)
-      expect(valid.save.practice['carrot:12345']).toBe(150)
+      expect(valid.save.practice['carrot:12345']).toBe(100)
       expect(valid.save.activeMatch?.turn.pausedMask).toBe(true)
       expect(valid.preferences).toEqual(prefs)
       expect(commitImportedSave(store, valid.save, valid.preferences)).toBe(true)

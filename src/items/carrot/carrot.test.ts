@@ -174,27 +174,27 @@ test('twenty carrots and fifty planes each conserve mass, center and inertia tra
   }
 }, 60000)
 
-test('carrot scores, star thresholds and scrap deduction scale with 1.5 multiplier', () => {
-  expect(thresholds(item.difficulty)).toEqual([52.5, 120, 135])
+test('carrot scores, star thresholds and scrap deduction follow the 100-point exponential formula', () => {
+  expect(thresholds(1)).toEqual([35, 80, 90])
   expect(score(14805, 14805, 29610, item.difficulty)).toMatchObject({
-    points: 150,
+    points: 100,
     stars: 3,
     grade: 'PERFECT',
   })
   expect(score(12031, 12030, 24061, item.difficulty)).toMatchObject({
-    points: 149.93,
+    points: 99.99,
     stars: 3,
     grade: 'SSS',
   })
   expect(score(17739, 6322, 24061, item.difficulty)).toMatchObject({
-    points: 25.96,
+    points: 31.03,
     stars: 0,
     grade: 'D',
   })
   expect(score(10000, 10000, 25000, item.difficulty, 3)).toMatchObject({
-    points: 144,
+    points: 96,
     stars: 3,
-    grade: 'SSS',
-    deduction: 6,
+    grade: 'SS',
+    deduction: 4,
   })
 })

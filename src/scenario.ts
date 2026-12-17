@@ -49,59 +49,25 @@ export const classicKinds = ['watermelon', 'apple', 'carrot', 'avocado', 'banana
 export const kinds = [
   'watermelon',
   'apple',
-  'carrot',
-  'avocado',
-  'banana',
   'soccer-ball',
-  'drink-bottle',
-  'coffee-mug',
-  'plush-bear',
-  'sunflower',
-  'donut',
   'cake-slice',
-  'burger',
-  'croissant',
-  'daruma-tumbler',
-  'mystery-gift',
+  'carrot',
+  'donut',
   'toothpaste-tube',
-  'rubber-duck',
+  'burger',
+  'drink-bottle',
   'bowling-pin',
+  'croissant',
+  'sunflower',
+  'avocado',
+  'coffee-mug',
+  'rubber-duck',
+  'banana',
+  'plush-bear',
   'alarm-clock',
+  'mystery-gift',
+  'daruma-tumbler',
 ] as const
-
-export type ItemCategory = 'all' | 'classic' | 'core' | 'bakery' | 'mystery' | 'lifestyle'
-export const itemCategories: readonly {
-  id: ItemCategory
-  label: { zh: string; en: string }
-  kinds?: readonly Kind[]
-}[] = [
-  { id: 'all', label: { zh: '全部物品', en: 'All Items' } },
-  {
-    id: 'classic',
-    label: { zh: '经典蔬果', en: 'Fruits & Veg' },
-    kinds: classicKinds,
-  },
-  {
-    id: 'core',
-    label: { zh: '核心日常', en: 'Everyday Core' },
-    kinds: ['soccer-ball', 'drink-bottle', 'coffee-mug', 'plush-bear', 'sunflower'],
-  },
-  {
-    id: 'bakery',
-    label: { zh: '烘焙美食', en: 'Bakery & Food' },
-    kinds: ['donut', 'cake-slice', 'burger', 'croissant'],
-  },
-  {
-    id: 'mystery',
-    label: { zh: '重心盲测', en: 'Balance & Mystery' },
-    kinds: ['daruma-tumbler', 'mystery-gift', 'toothpaste-tube'],
-  },
-  {
-    id: 'lifestyle',
-    label: { zh: '趣味运动', en: 'Toys & Sports' },
-    kinds: ['rubber-duck', 'bowling-pin', 'alarm-clock'],
-  },
-]
 
 export type Scenario = {
   kind: Kind
@@ -215,7 +181,7 @@ export function parseRoute(search: string, isDev: boolean): Route {
   const view = params.get('view')
   if (view === 'levels') {
     const ch = Number(params.get('chapter'))
-    return { view: 'levels', chapter: ch === 1 || ch === 2 || ch === 3 ? ch : undefined }
+    return { view: 'levels', chapter: Number.isInteger(ch) && ch >= 1 && ch <= 5 ? (ch as Chapter) : undefined }
   }
   if (view === 'practice') {
     return { view: 'practice' }

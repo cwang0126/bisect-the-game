@@ -78,7 +78,7 @@ try {
     await page.goto(new URL('?item=carrot', url).href)
     await ready()
     assert.equal(new URL(page.url()).searchParams.get('item'), 'carrot')
-    assert.match(await page.locator('.level').innerText(), /1-3[\s\S]*52\.5/)
+    assert.match(await page.locator('.level').innerText(), /1-5[\s\S]*35/)
     // A graze past the narrow tip misses cleanly without consuming the cut.
     await swipe(mobile ? 355 : 960, mobile ? 340 : 140, mobile ? 355 : 960, mobile ? 620 : 540)
     await page.getByText(mobile ? /Missed/ : /挥空了/).waitFor()
@@ -87,9 +87,9 @@ try {
     // Geometric midpoint cut demonstrates the thick-end taper bias.
     await slice()
     const mid = await result()
-    assert.deepEqual(mid, { cg: [17427, 6634], lost: 0, stars: 0, points: 28.43 })
+    assert.deepEqual(mid, { cg: [17427, 6634], lost: 0, stars: 0, points: 33.08 })
     const best = () => page.evaluate(() => localStorage.getItem('best:carrot:42'))
-    assert.equal(await best(), '28.43')
+    assert.equal(await best(), '33.08')
     assert.equal(await page.evaluate(() => localStorage.getItem('best')), null)
     await retry()
     await button('设置', 'Settings').click()
@@ -98,12 +98,12 @@ try {
     // Three-star cut shifted toward the thicker crown shoulder under Low graphics.
     const starX = mobile ? 151 : 578
     const expectedStar = mobile
-      ? { cg: [12044, 12017], lost: 0, stars: 3, points: 148.4 }
-      : { cg: [12036, 12025], lost: 0, stars: 3, points: 149.26 }
+      ? { cg: [12044, 12017], lost: 0, stars: 3, points: 99.72 }
+      : { cg: [12036, 12025], lost: 0, stars: 3, points: 99.89 }
     await slice(starX)
     const starCut = await result()
     assert.deepEqual(starCut, expectedStar)
-    assert.ok(starCut.points > 135 && starCut.points <= 150)
+    assert.ok(starCut.points > 90 && starCut.points <= 100)
     assert.equal(await best(), String(expectedStar.points))
     console.log(
       mobile ? 'Carrot touch' : 'Carrot desktop',

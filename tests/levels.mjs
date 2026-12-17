@@ -8,23 +8,33 @@ const browser = await chromium.launch({
 const url = process.env.GAME_URL || 'http://127.0.0.1:5173/'
 const errors = []
 
-// Verified real user-gesture vertical swipe x coordinates at 1280x720 for all 15 levels.
+// Verified real user-gesture vertical swipe x coordinates at 1280x720 for all 25 levels.
 const campaignPlan = [
   { id: '1-1', goal: '35', x: 640, tools: '∞', timed: false },
-  { id: '1-2', goal: '42', x: 640, tools: '∞', timed: false },
-  { id: '1-3', goal: '52.5', x: 580, tools: '∞', timed: false },
-  { id: '1-4', goal: '63', x: 660, tools: '∞', timed: false },
-  { id: '1-5', goal: '70', x: 640, tools: '∞', timed: false },
-  { id: '2-1', goal: '55', x: 640, tools: '3', timed: false },
-  { id: '2-2', goal: '66', x: 640, tools: '3', timed: false },
-  { id: '2-3', goal: '82.5', x: 566, tools: '2', timed: false },
-  { id: '2-4', goal: '99', x: 600, tools: '2', timed: false },
-  { id: '2-5', goal: '110', x: 660, tools: '1', timed: false },
-  { id: '3-1', goal: '70', x: 640, tools: '1', timed: true },
-  { id: '3-2', goal: '84', x: 646, tools: '1', timed: true },
-  { id: '3-3', goal: '105', x: 560, tools: '0', timed: true },
-  { id: '3-4', goal: '126', x: 600, tools: '1', timed: true },
-  { id: '3-5', goal: '140', x: 660, tools: '0', timed: true },
+  { id: '1-2', goal: '35', x: 640, tools: '∞', timed: false },
+  { id: '1-3', goal: '35', x: 630, tools: '∞', timed: false },
+  { id: '1-4', goal: '35', x: 700, tools: '∞', timed: false },
+  { id: '1-5', goal: '35', x: 580, tools: '∞', timed: false },
+  { id: '2-1', goal: '45', x: 620, tools: '3', timed: false },
+  { id: '2-2', goal: '45', x: 680, tools: '3', timed: false },
+  { id: '2-3', goal: '45', x: 640, tools: '3', timed: false },
+  { id: '2-4', goal: '45', x: 640, tools: '2', timed: false },
+  { id: '2-5', goal: '45', x: 640, tools: '2', timed: false },
+  { id: '3-1', goal: '55', x: 610, tools: '2', timed: false },
+  { id: '3-2', goal: '55', x: 705, tools: '2', timed: false },
+  { id: '3-3', goal: '55', x: 660, tools: '2', timed: false },
+  { id: '3-4', goal: '55', x: 645, tools: '1', timed: false },
+  { id: '3-5', goal: '55', x: 650, tools: '1', timed: false },
+  { id: '4-1', goal: '65', x: 635, tools: '2', timed: false },
+  { id: '4-2', goal: '65', x: 630, tools: '2', timed: false },
+  { id: '4-3', goal: '65', x: 660, tools: '1', timed: false },
+  { id: '4-4', goal: '65', x: 615, tools: '2', timed: false },
+  { id: '4-5', goal: '65', x: 637, tools: '1', timed: false },
+  { id: '5-1', goal: '70', x: 640, tools: '1', timed: true },
+  { id: '5-2', goal: '70', x: 645, tools: '1', timed: true },
+  { id: '5-3', goal: '70', x: 665, tools: '1', timed: true },
+  { id: '5-4', goal: '70', x: 638, tools: '1', timed: true },
+  { id: '5-5', goal: '70', x: 640, tools: '0', timed: true },
 ]
 
 try {
@@ -46,7 +56,7 @@ try {
   await page.getByRole('button', { name: /开始闯关 · 1-1/ }).waitFor()
   assert.equal(await page.getByRole('button', { name: /本地多人/ }).isEnabled(), true)
 
-  // Check initial Level Select unlock state: only 1-1 open, 1-2..3-5 locked.
+  // Check initial Level Select unlock state: only 1-1 open, 1-2..5-5 locked.
   await page.getByRole('button', { name: /关卡选择/ }).click()
   await page.locator('.levels-view').waitFor()
   assert.equal(await page.locator('[data-level="1-1"]').isEnabled(), true)
@@ -55,6 +65,10 @@ try {
   assert.equal(await page.locator('[data-level="2-1"]').isDisabled(), true)
   await page.getByRole('tab', { name: /第三章/ }).click()
   assert.equal(await page.locator('[data-level="3-1"]').isDisabled(), true)
+  await page.getByRole('tab', { name: /第四章/ }).click()
+  assert.equal(await page.locator('[data-level="4-1"]').isDisabled(), true)
+  await page.getByRole('tab', { name: /第五章/ }).click()
+  assert.equal(await page.locator('[data-level="5-1"]').isDisabled(), true)
 
   // Locked direct ?level=2-1 must redirect to Level Select with locked notice.
   await page.goto(new URL('?level=2-1', url).href)
@@ -77,7 +91,7 @@ try {
     assert.ok(badge.includes(step.goal), `Expected goal ${step.goal} in "${badge}"`)
 
     // Verify finite & zero tool budgets in-game.
-    if (step.id === '2-1' || step.id === '2-5' || step.id === '3-3' || step.id === '3-5') {
+    if (step.id === '2-1' || step.id === '3-4' || step.id === '4-4' || step.id === '5-5') {
       await btn('观察').click()
       assert.match(await page.locator('.instruments span').innerText(), new RegExp('0 \\/ ' + step.tools))
       if (step.tools === '0') {
@@ -87,10 +101,10 @@ try {
       await btn('切割').click()
     }
 
-    // Verify Chapter 3 countdown ticks and pauses while Settings modal is open.
+    // Verify Chapter 5 countdown ticks and pauses while Settings modal is open.
     if (step.timed) {
       await page.locator('.timer').waitFor()
-      if (step.id === '3-1') {
+      if (step.id === '5-1') {
         const t0 = Number(await page.locator('.timer').getAttribute('data-remaining-ms'))
         await page.waitForTimeout(350)
         const t1 = Number(await page.locator('.timer').getAttribute('data-remaining-ms'))
@@ -128,11 +142,11 @@ try {
     console.log(`Cleared ${step.id} (${points}, 3★)`)
   }
 
-  // Reload and verify 45 / 45 stars & records persisted cleanly.
+  // Reload and verify 75 / 75 stars & records persisted cleanly.
   await page.goto(new URL('?view=levels', url).href)
   await page.locator('.levels-view').waitFor()
-  assert.match(await page.locator('.star-counter').innerText(), /45 \/ 45/)
-  for (const ch of ['第一章', '第二章', '第三章']) {
+  assert.match(await page.locator('.star-counter').innerText(), /75 \/ 75/)
+  for (const ch of ['第一章', '第二章', '第三章', '第四章', '第五章']) {
     const tab = page.getByRole('tab', { name: new RegExp(ch) })
     assert.match(await tab.innerText(), /15 \/ 15/)
     await tab.click()
@@ -146,7 +160,7 @@ try {
   }
 
   // Timeout check (2s dev override in dev build; verify 20s un-overridden in production).
-  await page.goto(new URL('?level=3-5&time=2', url).href)
+  await page.goto(new URL('?level=5-5&time=2', url).href)
   await ready()
   if (dev) {
     await page.locator('.timeout-dialog').waitFor({ timeout: 5000 })
@@ -154,9 +168,9 @@ try {
     assert.equal(await page.locator('.timeout-dialog .stars svg:not(.dim)').count(), 0)
     await btn('再切一次').click()
     await ready()
-    await page.mouse.move(660, 110)
+    await page.mouse.move(640, 110)
     await page.keyboard.down('Space')
-    await page.mouse.move(660, 580, { steps: 9 })
+    await page.mouse.move(640, 580, { steps: 9 })
     await page.keyboard.up('Space')
     await btn('跳过称重').click()
     assert.equal(await page.locator('.stars svg:not(.dim)').count(), 3)
@@ -230,7 +244,7 @@ try {
   }
 
   assert.deepEqual(errors, [])
-  console.log('All 15 levels, unlocks, timer, timeout and responsive menus verified')
+  console.log('All 25 levels, 5 chapters, unlocks, timer, timeout and responsive menus verified')
 } finally {
   await browser.close()
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Icon } from './icons'
 import type { Language } from './language'
 import {
+  campaign,
   chapters,
   levelsInChapter,
   maxCampaignStars,
@@ -9,7 +10,7 @@ import {
 } from './levels'
 import { formatGrams } from './mass'
 import { FruitBadge } from './Menu'
-import { thresholds, type Chapter } from './model'
+import { chapterOneStarPct, thresholds, type Chapter } from './model'
 import { items, kinds, type Kind } from './scenario'
 import {
   chapterStars,
@@ -47,7 +48,7 @@ export function Levels({
   const stars = totalStars(save)
   const activeChapter = chapters[chapter - 1]
   const list = levelsInChapter(chapter)
-  const oneStarPct = chapter === 1 ? 35 : chapter === 2 ? 55 : 70
+  const oneStarPct = chapterOneStarPct(chapter)
 
   return (
     <section className="levels-view" aria-label={en ? 'Level select' : '关卡选择'}>
@@ -85,6 +86,7 @@ export function Levels({
       <div className="chapter-tabs" role="tablist" aria-label={en ? 'Chapters' : '章节'}>
         {chapters.map((ch) => {
           const chStars = chapterStars(save, ch.id)
+          const chMaxStars = levelsInChapter(ch.id).length * 3
           const selected = ch.id === chapter
           return (
             <button
@@ -95,7 +97,7 @@ export function Levels({
               onClick={() => setChapter(ch.id)}
             >
               <span>{ch.name[lang]}</span>
-              <small>★ {chStars} / 15</small>
+              <small>★ {chStars} / {chMaxStars}</small>
             </button>
           )
         })}
@@ -115,8 +117,8 @@ export function Levels({
           const unlocked = isUnlocked(save, level.id)
           const rec = save.levels[level.id]
           const earned = rec?.bestStars ?? 0
-          const [goal] = thresholds(items[level.kind].difficulty, level.chapter)
-          const prevId = level.index > 0 ? `${Math.floor((level.index - 1) / 5) + 1}-${((level.index - 1) % 5) + 1}` : null
+          const [goal] = thresholds(level.chapter)
+          const prevId = level.index > 0 ? campaign[level.index - 1].id : null
           return (
             <button
               key={level.id}

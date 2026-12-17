@@ -91,20 +91,20 @@ test('twenty apples and fifty planes each conserve mass, center and inertia trac
   }
 }, 60000)
 
-test('apple scores, stars and scrap deduction scale together', () => {
-  expect(thresholds(item.difficulty)).toEqual([42, 96, 108])
+test('apple scores, stars and scrap deduction follow the 100-point exponential formula', () => {
+  expect(thresholds(1)).toEqual([35, 80, 90])
   expect(score(10000, 10000, 20000, item.difficulty)).toMatchObject({
-    points: 120,
+    points: 100,
     stars: 3,
     grade: 'PERFECT',
   })
-  expect(score(8248, 8219, 16467, item.difficulty)).toMatchObject({ points: 118.64, stars: 3 })
-  expect(score(8288, 8179, 16467, item.difficulty)).toMatchObject({ points: 116.77, stars: 3 })
-  expect(score(8591, 7876, 16467, item.difficulty)).toMatchObject({ points: 110.59, stars: 3 })
+  expect(score(8248, 8219, 16467, item.difficulty)).toMatchObject({ points: 99.63, stars: 3 })
+  expect(score(8288, 8179, 16467, item.difficulty)).toMatchObject({ points: 98.63, stars: 3 })
+  expect(score(8591, 7876, 16467, item.difficulty)).toMatchObject({ points: 91.34, stars: 3 })
   expect(score(4000, 4000, 10000, item.difficulty, 3)).toMatchObject({
-    points: 115.2,
+    points: 96,
     stars: 3,
-    grade: 'SSS',
-    deduction: 4.8,
+    grade: 'SS',
+    deduction: 4,
   })
 })

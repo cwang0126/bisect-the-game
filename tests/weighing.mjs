@@ -141,7 +141,7 @@ try {
     })
   }
   assert.equal(first.stars, 3)
-  assert.match(first.points, /SS.*94\.69/)
+  assert.match(first.points, /SS.*97\.30/)
   console.log(
     'Full reveal',
     first,

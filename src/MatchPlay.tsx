@@ -1286,7 +1286,8 @@ export function MatchPlay({
             <div className="fruit-meta-pill">
               <FruitBadge kind={round.item.kind} />
               <span>
-                {items[round.item.kind].name[lang]} · #{round.item.seed} (×{round.item.difficulty})
+                {items[round.item.kind].name[lang]} · #{round.item.seed} ({en ? 'Diff ' : '难度 '}
+                {round.item.difficulty})
               </span>
             </div>
             {settlement.allTimeout ? (

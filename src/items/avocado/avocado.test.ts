@@ -286,22 +286,22 @@ test('twenty avocados and fifty planes each conserve mass, center and inertia tr
   }
 }, 60000)
 
-test('avocado scores, star thresholds and scrap deduction scale with 1.8 multiplier', () => {
-  expect(thresholds(item.difficulty)).toEqual([63, 144, 162])
+test('avocado scores, star thresholds and scrap deduction follow the 100-point exponential formula', () => {
+  expect(thresholds(3)).toEqual([55, 80, 90])
   expect(score(14772, 14772, 29544, item.difficulty)).toMatchObject({
-    points: 180,
+    points: 100,
     stars: 3,
     grade: 'PERFECT',
   })
   expect(score(13255, 13254, 26509, item.difficulty)).toMatchObject({
-    points: 179.91,
+    points: 99.99,
     stars: 3,
     grade: 'SSS',
   })
   expect(score(10000, 10000, 25000, item.difficulty, 3)).toMatchObject({
-    points: 172.8,
+    points: 96,
     stars: 3,
-    grade: 'SSS',
-    deduction: 7.2,
+    grade: 'SS',
+    deduction: 4,
   })
 })

@@ -46,7 +46,7 @@ try {
     const home = () => button('主页', 'Home').click()
     await page.goto(new URL('?item=banana', url).href)
     await ready()
-    assert.match(await page.locator('.level').innerText(), /1-5[\s\S]*70/)
+    assert.match(await page.locator('.level').innerText(), /4-1[\s\S]*65/)
     const best = () => page.evaluate(() => localStorage.getItem('best:banana:v1:42'))
     assert.equal(await best(), null)
     const retry = async () => {
@@ -71,9 +71,9 @@ try {
       } else assert.equal(await page.locator('.loss').count(), 0)
       assert.equal(a + b + lost, total)
       const points = Number((await page.locator('.scoreline h3').innerText()).match(/\d+\.\d+/)[0])
-      const base = 95 / (1 + 20 * ((a - b) / (a + b)) ** 2) + 5 / (1 + (a - b) / 100)
-      assert.equal(deduction, Number((2 * base * .2 * lost / total).toFixed(2)))
-      assert.equal(points, Number((2 * base * (1 - .2 * lost / total)).toFixed(2)))
+      const base = 100 * Math.pow(Math.pow(0.15, 1.8), (a - b) / total)
+      assert.equal(deduction, Number((base * .2 * lost / total).toFixed(2)))
+      assert.equal(points, Number((base * (1 - .2 * lost / total)).toFixed(2)))
       const stars = await page.locator('.stars svg:not(.dim)').count()
       console.log(width, { a, b, lost, deduction, points, stars })
       return { a, b, lost, deduction, points, stars }
@@ -86,12 +86,12 @@ try {
     }
     await vertical(width / 2)
     const first = await result(18911)
-    assert.deepEqual(first, { a: 9834, b: 9077, lost: 0, deduction: 0, points: 185.27, stars: 3 })
-    assert.equal(await best(), '185.27')
+    assert.deepEqual(first, { a: 9834, b: 9077, lost: 0, deduction: 0, points: 87.22, stars: 2 })
+    assert.equal(await best(), '87.22')
     await retry()
     await horizontal(height / 2)
     const cross = await result(18911, true)
-    assert.deepEqual(cross, { a: 13896, b: 2634, lost: 2381, deduction: 0.47, points: 18.1, stars: 0 })
+    assert.deepEqual(cross, { a: 13896, b: 2634, lost: 2381, deduction: 0.33, points: 12.76, stars: 0 })
     await retry()
     await button('设置', 'Settings').click()
     await button('流畅', 'Low').click()
@@ -131,12 +131,12 @@ try {
     await horizontal(mobile ? 452 : 403)
     const hard = await result(32448, true)
     assert.deepEqual(hard, mobile
-      ? { a: 17692, b: 8628, lost: 6128, deduction: 2.13, points: 54.32, stars: 0 }
-      : { a: 17546, b: 8709, lost: 6193, deduction: 2.23, points: 56.07, stars: 0 })
+      ? { a: 17692, b: 8628, lost: 6128, deduction: 1.46, points: 37.07, stars: 1 }
+      : { a: 17546, b: 8709, lost: 6193, deduction: 1.51, points: 37.95, stars: 1 })
     await retry()
     await vertical(mobile ? 213 : 665)
     assert.equal((await result(32448)).stars, 3)
-    assert.equal(await best(), snapshot ? null : '185.27')
+    assert.equal(await best(), snapshot ? null : '87.22')
     assert.equal(await page.evaluate(() => localStorage.getItem('best:banana:42')), '99.99')
     await retry()
     await home()

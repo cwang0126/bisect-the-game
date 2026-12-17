@@ -22,14 +22,14 @@ test('the banana pack bounds enclose thin and thick specimens', () => {
     }
 })
 
-test('level 1-5 supports a three-star center cut and charges the third piece as scrap', () => {
-  expect(thresholds(item.difficulty)).toEqual([70, 160, 180])
+test('banana center cut and third-piece scrap deduction follow the 100-point exponential formula', () => {
+  expect(thresholds(4)).toEqual([65, 80, 90])
   const { whole, cut } = prepare(generate(bananaParameters(item.levelSeed)))
   expect(whole.cg).toBe(18911)
   const halves = cut(new Plane(new V(1, 0, 0), 0))
   expect(halves.map((p) => p.cg)).toEqual([9861, 9050])
   for (const p of halves) expect(new Set(p.materials)).toEqual(new Set([0, 1]))
-  expect(score(9861, 9050, whole.cg, item.difficulty)).toMatchObject({ points: 184.36, stars: 3 })
+  expect(score(9861, 9050, whole.cg, item.difficulty, 2, 4)).toMatchObject({ points: 86.38, stars: 2 })
 
   const params = bananaParameters(challenge)
   expect(params.bend).toBeGreaterThan(1.6)
@@ -40,12 +40,12 @@ test('level 1-5 supports a three-star center cut and charges the third piece as 
   expect(pieces.map((p) => p.cg)).toEqual([15926, 9593, 6929])
   expect(hard.cut(plane.clone().negate()).map((p) => p.cg)).toEqual([15926, 9593, 6929])
   expect(score(pieces[0].cg, pieces[1].cg, hard.whole.cg, item.difficulty, pieces.length))
-    .toMatchObject({ points: 81.65, stars: 1, lost: 6929, deduction: 3.64 })
+    .toMatchObject({ points: 49.16, stars: 1, lost: 6929, deduction: 2.19 })
   const pair = hard.cut(new Plane(new V(1, 0, 0), -0.15))
   expect(score(pair[0].cg, pair[1].cg, hard.whole.cg, item.difficulty)).toMatchObject({
-    points: 197.14,
     stars: 3,
   })
+  expect(score(pair[0].cg, pair[1].cg, hard.whole.cg, item.difficulty).points).toBeGreaterThan(95)
 })
 
 test('twenty bananas and fifty planes each conserve mass, center and inertia trace', () => {

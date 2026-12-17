@@ -9,7 +9,7 @@
   "axis": "+X",
   "collision": "segmented-convex-hulls",
   "levelSeed": 42,
-  "difficulty": 1.7,
+  "difficulty": 1.55,
   "massRangeG": [65, 440],
   "arcRadius": [0.55, 0.63],
   "bend": [1.85, 2.15],

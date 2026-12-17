@@ -186,7 +186,7 @@ function Play({
   const { kind, difficulty, chapter, toolLimit, practice, levelId } = scenario
   const curved = kind === 'banana'
   const icon = fruitIcons[kind]
-  const [target] = thresholds(difficulty, chapter)
+  const [target] = thresholds(chapter)
   const { item, title, modes, observe, notices, home, focus } = labels(lang, touch, scenario)
 
   const qualityRef = useRef(quality)

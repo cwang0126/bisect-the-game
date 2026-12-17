@@ -9,7 +9,7 @@
   "axis": "+Y",
   "collision": "segmented-convex-hulls",
   "levelSeed": 42,
-  "difficulty": 1.3,
+  "difficulty": 1.2,
   "massRangeG": [220, 660],
   "radius": [0.58, 0.66],
   "wall": [0.068, 0.088],

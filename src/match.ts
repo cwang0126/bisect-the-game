@@ -1,5 +1,5 @@
 import type { Language } from './language'
-import type { Result } from './model'
+import { MAX_SCORE, type Result } from './model'
 import { items, kinds, randomSeed, type Kind, type Scenario } from './scenario'
 
 export type ScoringMode = 'points' | 'pk'
@@ -1341,7 +1341,7 @@ export function validateMatchState(raw: unknown, options?: { allowShortTime?: bo
       if (!activeSet.has(tid) || !rawSub || typeof rawSub !== 'object') return null
       const sub = rawSub as Record<string, unknown>
       if (sub.teamId !== tid || (sub.status !== 'sliced' && sub.status !== 'timeout')) return null
-      if (!isNonNegInt(sub.pointsCp) || sub.pointsCp > Math.round(100 * spec.difficulty * 100)) return null
+      if (!isNonNegInt(sub.pointsCp) || sub.pointsCp > MAX_SCORE * 100) return null
       if (sub.status === 'sliced') {
         if (!isTuple(sub.plane, 4)) return null
         const pose = sub.pose as Record<string, unknown> | null
