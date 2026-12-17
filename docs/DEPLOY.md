@@ -78,8 +78,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22.22.2'
       - run: npm install --global pnpm@11.5.3
@@ -87,11 +87,11 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run test
       - run: pnpm exec vite build --base=/bisect-the-game/ --emptyOutDir
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 ```
 
 后续更新重复第 3 步。仓库改名时同步修改本地预览命令和工作流中的 `--base`；若未来绑定自定义域名部署到根路径，将 `--base` 调整为 `/`。详见 [GitHub Pages 自定义工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
