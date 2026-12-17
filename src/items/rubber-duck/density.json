@@ -1,0 +1,5 @@
+{
+  "unit": "g/dm³",
+  "rubber": { "density": 820, "material": 0 },
+  "keel": { "density": 5800, "material": 1 }
+}

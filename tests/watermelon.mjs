@@ -129,9 +129,9 @@ try {
     const other = new URL(page.url()).searchParams.get('seed')
     assert.ok(other && other !== '2026' && other !== '42')
     await button('主页').click()
-    await page.getByText('返回西瓜关卡').click()
-    await ready()
-    await page.getByText('第 1-1 关').waitFor()
+    await page.getByRole('link', { name: '返回物品选择' }).click()
+    await page.locator('.practice-view').waitFor()
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'practice')
     console.log(dev ? 'Replay and seed switch verified' : 'Production seed switch verified')
     await page.close()
   }

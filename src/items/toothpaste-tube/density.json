@@ -1,0 +1,6 @@
+{
+  "unit": "g/dm³",
+  "tube": { "density": 960, "material": 0 },
+  "paste": { "density": 1380, "material": 1 },
+  "cap": { "density": 1560, "material": 2 }
+}

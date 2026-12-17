@@ -35,19 +35,20 @@ export function createReview(
   scene.add(key, new T.HemisphereLight(0xffffff, 0xc4d9ff, 1.95))
 
   const tissues = layers(data, false)
-  const shapes = fruit
+  const shellEntries = fruit
     ? [fruit.radii, fruit.inner].map((r, i) => {
         const geo = new T.SphereGeometry(1, 80, 48).scale(r.x, r.y, r.z)
         if (i) geo.translate(fruit.core.x, fruit.core.y, fruit.core.z)
-        return geo
+        return { id: i, geometry: geo }
       })
-    : shells(solid!).map(([, indices]) => {
+    : shells(solid!).map(([id, indices]) => {
         const geo = new T.BufferGeometry().setFromPoints(solid!.vertices)
         geo.setIndex(indices)
         geo.computeVertexNormals()
-        return geo
+        return { id, geometry: geo }
       })
-  const meshes = shapes.map((geometry, i) => {
+  const shapes = shellEntries.map((entry) => entry.geometry)
+  const meshes = shellEntries.map(({ id, geometry }, i) => {
     const material = new T.MeshPhongMaterial({
       transparent: true, depthWrite: false, shininess: 32, specular: 0x262626,
     })
@@ -61,6 +62,7 @@ export function createReview(
     }
     const mesh = new T.Mesh(geometry, material)
     mesh.renderOrder = 5 - i
+    mesh.userData.tissueId = id
     model.add(mesh)
     return mesh
   })
@@ -201,15 +203,16 @@ export function createReview(
       for (const { mesh, ids } of sections) {
         const attribute = mesh.geometry.attributes.color
         ids.forEach((id, i) => {
-          const { r, g, b } = colors[id]
+          const { r, g, b } = colors[id] ?? colors[0]
           attribute.setXYZ(i, r, g, b)
         })
         attribute.needsUpdate = true
         mesh.material.opacity = heat ? 0.97 : 0.65
       }
       meshes.forEach((mesh, i) => {
+        const tissue = tissues[mesh.userData.tissueId as number] ?? tissues[0]
         mesh.visible = i === 0 || nested
-        mesh.material.color.set(heat ? tissues[i].heat : tissues[i].color)
+        mesh.material.color.set(heat ? tissue.heat : tissue.color)
         mesh.material.opacity = !nested
           ? heat && !uniform ? 0.25 : analysis ? 0.7 : 1
           : i === meshes.length - 1 ? 0.97 : i === 0 ? 0.22 : 0.32

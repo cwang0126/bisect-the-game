@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#5aceff",
-  "theme_color": "#46c9ff",
+  "background_color": "#1b6ce0",
+  "theme_color": "#1b6ce0",
   "categories": ["games", "casual"],
   "icons": [
     {

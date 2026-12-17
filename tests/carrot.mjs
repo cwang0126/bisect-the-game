@@ -183,9 +183,9 @@ try {
     if (snapshot) assert.ok(Math.abs(JSON.parse(await scene.getAttribute('data-cut')).rotation[1]) > 0.1)
     await retry()
     await home()
-    await page.getByRole('link', { name: mobile ? 'Back to level 1-1' : '返回西瓜关卡' }).click()
-    await ready()
-    assert.equal(new URL(page.url()).searchParams.has('item'), false)
+    await page.getByRole('link', { name: mobile ? 'Back to items' : '返回物品选择' }).click()
+    await page.locator('.practice-view').waitFor()
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'practice')
     console.log(
       mobile ? 'Carrot mobile full flow verified' : 'Carrot desktop full flow verified',
       { thick: thick.cg, tip: tip.cg, oblique: oblique.cg, challenging: rotated.cg },

@@ -1,0 +1,19 @@
+{
+  "id": "bowling-pin",
+  "name": { "zh": "保龄球瓶", "en": "Bowling Pin" },
+  "version": 1,
+  "format": 1,
+  "generator": "maple-bowling-pin",
+  "thumbnail": "thumbnail.svg",
+  "unit": "dm",
+  "axis": "+Y",
+  "collision": "segmented-convex-hulls",
+  "levelSeed": 42,
+  "difficulty": 1.6,
+  "massRangeG": [180, 620],
+  "height": [1.36, 1.48],
+  "radius": [0.32, 0.37],
+  "friction": 0.62,
+  "restitution": 0.18,
+  "effects": "wood"
+}

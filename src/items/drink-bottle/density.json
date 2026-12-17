@@ -1,0 +1,6 @@
+{
+  "unit": "g/dm³",
+  "bottle": { "density": 1180, "material": 0 },
+  "liquid": { "density": 1030, "material": 1 },
+  "cap": { "density": 1480, "material": 2 }
+}

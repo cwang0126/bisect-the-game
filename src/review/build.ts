@@ -1,10 +1,6 @@
 import * as T from 'three'
 import { prepare, type Part } from '../geometry/solid'
-import { generate, type Specimen } from '../geometry/specimen'
-import { appleParameters } from '../items/apple'
-import { avocadoParameters } from '../items/avocado'
-import { bananaParameters } from '../items/banana'
-import { carrotParameters } from '../items/carrot'
+import { generate, specimenParameters } from '../geometry/specimen'
 import { section, watermelon, type Watermelon } from '../items/watermelon'
 import type { TeamSubmission } from '../match'
 import type { Kind } from '../scenario'
@@ -49,16 +45,7 @@ function melonCapGeometry(fruit: Watermelon, plane: T.Plane) {
 // Reuses the round's frozen fruit geometry across team switches in post-round review.
 export function createRoundReviewBuilder(kind: Kind, seed: number) {
   const fruit = kind === 'watermelon' ? watermelon(seed) : null
-  const spec: Specimen | null =
-    kind === 'apple'
-      ? appleParameters(seed)
-      : kind === 'carrot'
-        ? carrotParameters(seed)
-        : kind === 'avocado'
-          ? avocadoParameters(seed)
-          : kind === 'banana'
-            ? bananaParameters(seed)
-            : null
+  const spec = kind === 'watermelon' ? null : specimenParameters(kind, seed)
   const solid = spec ? generate(spec) : null
   const prepared = solid ? prepare(solid) : null
   const center = prepared

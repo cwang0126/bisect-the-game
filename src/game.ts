@@ -6,12 +6,11 @@ import { drawTrail } from './trail'
 import { strike, slashPath, type SlashPath } from './slash'
 import R from '@dimforge/rapier3d-compat'
 import { board, disposeGeometry, faceMaterial, hull, melon, textureVersion } from './art'
-import { generate, type Specimen } from './geometry/specimen'
-import { appleParameters } from './items/apple'
-import { carrotCrown, carrotParameters } from './items/carrot'
-import { avocadoParameters, avocadoStem } from './items/avocado'
+import { generate, specimenParameters, type Specimen } from './geometry/specimen'
+import { loadAppearance } from './items/appearance'
+import { carrotCrown } from './items/carrot'
+import { avocadoStem } from './items/avocado'
 import { prepare, type Part } from './geometry/solid'
-import { bananaParameters } from './items/banana'
 import { cutter } from './geometry/worker'
 import { items, type Scenario } from './scenario'
 import { score, minStrokeSpan, Result, Sample, stroke } from './model'
@@ -73,6 +72,14 @@ export async function start(
   await ready
   const { kind, seed, difficulty, chapter } = scenario
   const curved = kind === 'banana'
+  const multiLobe =
+    curved ||
+    kind === 'croissant' ||
+    kind === 'donut' ||
+    kind === 'coffee-mug' ||
+    kind === 'sunflower' ||
+    kind === 'plush-bear' ||
+    kind === 'alarm-clock'
   const table = board()
   const support = supportModel()
   let tools: ReturnType<typeof observation>
@@ -85,20 +92,13 @@ export async function start(
     return world
   }
   const fruit = kind === 'watermelon' ? watermelon(seed) : null
-  const apple = kind === 'apple' ? appleParameters(seed) : null
-  const carrot = kind === 'carrot' ? carrotParameters(seed) : null
-  const avocado = kind === 'avocado' ? avocadoParameters(seed) : null
-  const banana = curved ? bananaParameters(seed) : null
-  const appearance = apple
-    ? (await import('./items/apple/appearance')).appleAppearance(apple)
-    : carrot
-      ? (await import('./items/carrot/appearance')).carrotAppearance(carrot)
-      : avocado
-        ? (await import('./items/avocado/appearance')).avocadoAppearance(avocado)
-        : banana
-          ? (await import('./items/banana/appearance')).bananaAppearance(banana)
-          : null
-  const spec: Specimen | null = apple ?? carrot ?? avocado ?? banana
+  const spec: Specimen | null = kind === 'watermelon' ? null : specimenParameters(kind, seed)
+  const apple = spec?.id === 'apple' ? spec : null
+  const carrot = spec?.id === 'carrot' ? spec : null
+  const avocado = spec?.id === 'avocado' ? spec : null
+  const banana = spec?.id === 'banana' ? spec : null
+  const isExpansion = Boolean(spec && !apple && !carrot && !avocado && !banana)
+  const appearance = spec ? await loadAppearance(spec) : null
   const sampleSolid = spec ? generate(spec) : null
   const specimen = sampleSolid ? prepare(sampleSolid).whole : null
   const [minMass, maxMass] = items[kind].massRangeG
@@ -106,13 +106,26 @@ export async function start(
     throw new Error(kind + ' outside mass range')
   const worker = spec ? cutter(spec) : null
   const radii = fruit?.radii ?? new V().fromArray(item.radii)
+  const bounds = new T.Box3()
+  if (specimen) {
+    const pt = new V()
+    for (let i = 0; i < specimen.vertices.length; i += 3) {
+      bounds.expandByPoint(pt.fromArray(specimen.vertices, i))
+    }
+  }
+  const extent = specimen ? bounds.getSize(new V()) : new V(radii.x * 2, radii.y * 2, radii.z * 2)
+  const halfExtent = extent.clone().multiplyScalar(0.5)
   const radius = apple
     ? apple.radius
     : carrot
       ? carrot.length * 0.5
       : avocado
         ? avocado.length * 0.5
-        : banana ? banana.arcRadius + banana.radius : radii.x
+        : banana
+          ? banana.arcRadius + banana.radius
+          : isExpansion
+            ? Math.max(halfExtent.x, halfExtent.y, halfExtent.z)
+            : radii.x
   const totalMass = specimen?.mass ?? fruit!.whole.mass
   const replayKey = spec ? 'bisect:' + spec.id + 'Cut' : 'bisect:melonCut'
   const identity = spec && specimen
@@ -169,6 +182,8 @@ export async function start(
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let separatedAt = 0
   let cutQuiet = 0
+  let pieceQuiet: number[] = []
+  let pullback = 0
   let cutSettledEmitted = false
   let cutSettlePending = false
   let cutSettleTimer = 0
@@ -243,9 +258,41 @@ export async function start(
       events.notice(space ? 'ready' : '')
     }, 1600)
   }
+  const expansionCamera: Record<
+    string,
+    {
+      distMul: number
+      distMin: number
+      pitch: number
+      spawnYaw: number
+      lookYFrac: number
+      sliceImpulse: number
+      sliceHop: number
+      sliceTip: number
+      sliceYaw: number
+      postFriction?: number
+      wideMul?: number
+    }
+  > = {
+    'soccer-ball': { distMul: 10.6, distMin: 6.2, pitch: 0.36, spawnYaw: 0, lookYFrac: 0.86, sliceImpulse: 3.1, sliceHop: 1.6, sliceTip: 3.2, sliceYaw: 1.5 },
+    'drink-bottle': { distMul: 9.2, distMin: 6.9, pitch: 0.34, spawnYaw: 0.0, lookYFrac: 0.84, sliceImpulse: 4.3, sliceHop: 1.9, sliceTip: 0.0, sliceYaw: 8.8, postFriction: 0.14, wideMul: 1.22 },
+    'coffee-mug': { distMul: 8.6, distMin: 5.4, pitch: 0.56, spawnYaw: -0.22, lookYFrac: 0.76, sliceImpulse: 7.0, sliceHop: 5.4, sliceTip: 1.3, sliceYaw: 9.2, postFriction: 0.34, wideMul: 1.18 },
+    'plush-bear': { distMul: 8.8, distMin: 6.0, pitch: 0.34, spawnYaw: 0.10, lookYFrac: 0.82, sliceImpulse: 7.4, sliceHop: 5.8, sliceTip: 1.0, sliceYaw: 9.4, postFriction: 0.34, wideMul: 1.18 },
+    sunflower: { distMul: 5.8, distMin: 5.1, pitch: 0.56, spawnYaw: 0.14, lookYFrac: 0.62, sliceImpulse: 4.6, sliceHop: 2.6, sliceTip: 3.6, sliceYaw: 3.0, postFriction: 0.30 },
+    donut: { distMul: 8.4, distMin: 5.2, pitch: 0.66, spawnYaw: 0, lookYFrac: 0.60, sliceImpulse: 7.6, sliceHop: 6.4, sliceTip: 4.8, sliceYaw: 7.8, postFriction: 0.28, wideMul: 1.18 },
+    'cake-slice': { distMul: 7.8, distMin: 5.2, pitch: 0.44, spawnYaw: -0.34, lookYFrac: 0.72, sliceImpulse: 4.4, sliceHop: 1.4, sliceTip: 0.0, sliceYaw: 8.6, postFriction: 0.12, wideMul: 1.18 },
+    burger: { distMul: 7.6, distMin: 4.9, pitch: 0.36, spawnYaw: 0.12, lookYFrac: 0.76, sliceImpulse: 8.2, sliceHop: 6.6, sliceTip: 1.2, sliceYaw: 9.4, postFriction: 0.28, wideMul: 1.20 },
+    croissant: { distMul: 6.8, distMin: 4.9, pitch: 0.62, spawnYaw: 0.12, lookYFrac: 0.56, sliceImpulse: 4.4, sliceHop: 3.2, sliceTip: 3.0, sliceYaw: 4.8, postFriction: 0.34 },
+    'daruma-tumbler': { distMul: 8.5, distMin: 5.1, pitch: 0.34, spawnYaw: -0.1, lookYFrac: 0.82, sliceImpulse: 3.4, sliceHop: 1.05, sliceTip: 3.4, sliceYaw: 1.65 },
+    'mystery-gift': { distMul: 9.4, distMin: 6.0, pitch: 0.44, spawnYaw: 0.5, lookYFrac: 0.78, sliceImpulse: 8.4, sliceHop: 6.8, sliceTip: 1.2, sliceYaw: 9.8, postFriction: 0.26, wideMul: 1.22 },
+    'toothpaste-tube': { distMul: 6.8, distMin: 5.6, pitch: 0.54, spawnYaw: -0.1, lookYFrac: 0.66, sliceImpulse: 5.0, sliceHop: 4.8, sliceTip: 2.0, sliceYaw: 9.2, postFriction: 0.32 },
+    'rubber-duck': { distMul: 7.6, distMin: 5.2, pitch: 0.36, spawnYaw: -0.26, lookYFrac: 0.74, sliceImpulse: 5.4, sliceHop: 4.4, sliceTip: 0.5, sliceYaw: 9.4, postFriction: 0.28 },
+    'bowling-pin': { distMul: 9.8, distMin: 7.5, pitch: 0.34, spawnYaw: 0, lookYFrac: 0.82, sliceImpulse: 2.0, sliceHop: 0.62, sliceTip: 2.7, sliceYaw: 1.25, wideMul: 1.26 },
+    'alarm-clock': { distMul: 9.0, distMin: 6.2, pitch: 0.28, spawnYaw: 0.0, lookYFrac: 0.82, sliceImpulse: 8.6, sliceHop: 5.0, sliceTip: 0.0, sliceYaw: 9.6, postFriction: 0.14, wideMul: 1.24 },
+  }
+  const expCam = isExpansion ? expansionCamera[kind] : undefined
   const viewLook = new V()
-  const viewMid = new V()
-  function view(pullback = 0) {
+  function view(pull = pullback) {
     needsRender = true
     // Give swipes more vertical room in landscape without shrinking touch targets as much in portrait.
     const distanceScale = 1.05 + 0.15 * T.MathUtils.smoothstep(camera.aspect, 0.7, 1.55)
@@ -256,7 +303,13 @@ export async function start(
           ? Math.max(8.0, carrot.length * 3.85)
           : avocado
             ? Math.max(5.2, avocado.length * 4.55)
-            : banana ? 8.1 : 9.2) * distanceScale / zoom
+            : banana
+              ? 8.1
+              : expCam
+                ? Math.max(expCam.distMin, radius * expCam.distMul)
+                : isExpansion
+                  ? Math.max(4.8, radius * 9.2)
+                  : 9.2) * distanceScale / zoom
     // Leave room for both halves as they roll apart on narrow screens.
     const wide = apple
       ? Math.max(base * 1.12, 7.4 / Math.max(1, camera.aspect))
@@ -264,11 +317,15 @@ export async function start(
         ? Math.max(base * 1.12, 9.0 / Math.max(1, camera.aspect))
         : avocado
           ? Math.max(base * 1.14, 7.6 / Math.max(1, camera.aspect))
-          : base * 1.13
-    const dist = T.MathUtils.lerp(base, wide, pullback)
+          : isExpansion
+            ? Math.max(base * (expCam?.wideMul ?? 1.15), 7.8 / Math.max(1, camera.aspect))
+            : base * 1.13
+    const dist = T.MathUtils.lerp(base, wide, pull)
     camera.position
       .set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
       .multiplyScalar(dist)
+    // Keep camera look target strictly anchored to the fixed center of the cutting board
+    // so pulling back zooms cleanly without shifting or jittering the board.
     viewLook.set(
       0,
       apple
@@ -279,23 +336,19 @@ export async function start(
             ? avocado.radius * 0.82
             : curved
               ? 0.12
-              : 0.55,
+              : expCam
+                ? clamp(halfExtent.y * expCam.lookYFrac, 0.16, 0.72)
+                : isExpansion
+                  ? clamp(halfExtent.y * 0.75, 0.22, 0.65)
+                  : 0.55,
       0,
     )
-    if ((apple || carrot || avocado) && pullback && pieces.length >= 2) {
-      viewMid
-        .copy(pieces[0].body.worldCom())
-        .add(pieces[1].body.worldCom())
-        .multiplyScalar(0.5)
-      viewMid.y = viewLook.y
-      viewLook.lerp(viewMid, pullback)
-    }
     camera.position.add(viewLook)
     camera.lookAt(viewLook)
     camera.updateMatrixWorld()
-    if (!pullback) {
+    if (!pull) {
       const drift = adaptive.reducedFx || reduced.matches ? 0 : Math.sin(yaw) * 1.5
-      canvas.parentElement!.style.setProperty('--coast', drift + '%')
+      document.documentElement.style.setProperty('--coast', drift + '%')
     }
   }
   function resize() {
@@ -368,7 +421,7 @@ export async function start(
     // describe contact geometry only and must not add mass.
     colliders.forEach((collider, i) => {
       collider
-        .setFriction(items[kind].friction)
+        .setFriction(cut && expCam?.postFriction !== undefined ? expCam.postFriction : items[kind].friction)
         .setRestitution(items[kind].restitution)
       if (i === 0)
         collider.setMassProperties(
@@ -437,10 +490,24 @@ export async function start(
       // A nearly horizontal cut needs lateral motion to clear the lower half.
       // Weight both impulses by the opposite side's mass to conserve momentum.
       const slide =
-        apple || carrot || avocado ? T.MathUtils.smoothstep(Math.abs(normal.y), 0.65, 0.95) : 0
+        apple || carrot || avocado || isExpansion
+          ? T.MathUtils.smoothstep(Math.abs(normal.y), 0.65, 0.95)
+          : 0
       const impulse = normal
         .clone()
-        .multiplyScalar(apple ? 2.3 : carrot ? 3.35 : avocado ? 2.8 : 3)
+        .multiplyScalar(
+          apple
+            ? 2.3
+            : carrot
+              ? 3.35
+              : avocado
+                ? 2.8
+                : expCam
+                  ? expCam.sliceImpulse
+                  : isExpansion
+                    ? 3.15
+                    : 3,
+        )
       if (slide) {
         const tangent = new V(normal.z, 0, -normal.x)
         if (tangent.lengthSq() < 1e-8) tangent.set(1, 0, 0)
@@ -478,18 +545,39 @@ export async function start(
         } else if (avocado) {
           velocity.y += Math.min(0.85, 0.45 + 0.45 * Math.abs(weight))
           if (velocity.length() > 4) velocity.setLength(4)
+        } else if (expCam) {
+          velocity.y += Math.min(expCam.sliceHop + 0.6, expCam.sliceHop * (0.76 + 0.45 * Math.abs(weight)))
+          if (velocity.length() > 10.5) velocity.setLength(10.5)
+        } else if (isExpansion) {
+          velocity.y += Math.min(1.05, 0.62 + 0.45 * Math.abs(weight))
+          if (velocity.length() > 4.5) velocity.setLength(4.5)
         }
         body.setLinvel(velocity, true)
         const massBoost = carrot
           ? Math.min(2.1, Math.sqrt(specimen.mass / Math.max(part.mass, specimen.mass * 0.1)))
           : 1
-        const tip = (apple ? 3.4 : carrot ? 3.2 * massBoost : avocado ? 2.9 : 1.2) * part.side
-        // Slightly open carrot and avocado cut faces toward the viewer.
+        const tip =
+          (apple
+            ? 3.4
+            : carrot
+              ? 3.2 * massBoost
+              : avocado
+                ? 2.9
+                : expCam
+                  ? expCam.sliceTip
+                  : isExpansion
+                    ? 3.25
+                    : 1.2) * part.side
+        // Slightly open carrot, avocado, and expansion item cut faces toward the viewer.
         const yawSpin = carrot
           ? 3.0 * massBoost * part.side * Math.sign(normal.x || 1)
           : avocado
             ? 1.65 * part.side * Math.sign(normal.x || 1)
-            : 0.25 * part.side
+            : expCam
+              ? expCam.sliceYaw * part.side * Math.sign(normal.x || 1)
+              : isExpansion
+                ? 1.55 * part.side * Math.sign(normal.x || 1)
+                : 0.25 * part.side
         body.setAngvel({ x: normal.z * tip, y: yawSpin, z: -normal.x * tip }, true)
       }
       pieces.shift()
@@ -583,7 +671,19 @@ export async function start(
   function resetView(top = false) {
     zoom = 1
     yaw = 0
-    pitch = top ? Math.PI / 2 - 0.0001 : curved ? 1.04 : carrot ? 0.52 : avocado ? 0.44 : 0.32
+    pitch = top
+      ? Math.PI / 2 - 0.0001
+      : curved
+        ? 1.04
+        : carrot
+          ? 0.52
+          : avocado
+            ? 0.44
+            : expCam
+              ? expCam.pitch
+              : isExpansion
+                ? 0.42
+                : 0.32
     view()
   }
   function syncContacts() {
@@ -603,7 +703,10 @@ export async function start(
             ? 0.64 * clamp(1.4 - center.y / carrot.radius, 0.45, 1)
             : avocado
               ? 0.46 * clamp(1.5 - center.y / avocado.radius, 0.45, 1)
-              : clamp(1.94 - center.y, 0.45, 1))
+              : isExpansion
+                ? Math.max(0.32, Math.min(0.88, Math.max(halfExtent.x, halfExtent.z) * 1.15)) *
+                  clamp(1.6 - center.y / Math.max(0.25, halfExtent.y), 0.45, 1)
+                : clamp(1.94 - center.y, 0.45, 1))
       shadow.visible = !tools.blocked && center.y > 0 && Math.abs(center.x) < 2.4 && Math.abs(center.z) < 1.4
       shadow.position.set(center.x, 0.003, center.z)
       shadow.scale.set(scale, scale * (carrot ? 0.5 : avocado ? 0.72 : curved ? 0.56 : 1), 1)
@@ -612,19 +715,22 @@ export async function start(
   function stepSettleCheck() {
     const body = pieces[0].body
     const p = body.translation()
+    const com = body.worldCom()
     const supported =
       !tools.blocked &&
-      p.y < (apple ? radius * 1.3 : avocado ? avocado.length * 0.62 : radius + 0.04) &&
-      p.y >
-        (apple
-          ? apple.height * 0.68
-          : carrot
-            ? 0.06
-            : avocado
-              ? 0.14
-              : curved
-                ? 0.08
-                : Math.min(radii.y, radii.z) - 0.04) &&
+      (isExpansion
+        ? com.y < radius * 1.38 && com.y > 0.03
+        : p.y < (apple ? radius * 1.3 : avocado ? avocado.length * 0.62 : radius + 0.04) &&
+          p.y >
+            (apple
+              ? apple.height * 0.68
+              : carrot
+                ? 0.06
+                : avocado
+                  ? 0.14
+                  : curved
+                    ? 0.08
+                    : Math.min(radii.y, radii.z) - 0.04)) &&
       body.isDynamic()
     const lv = body.linvel()
     const av = body.angvel()
@@ -652,6 +758,8 @@ export async function start(
     effect = null
     separatedAt = 0
     cutQuiet = 0
+    pieceQuiet = []
+    pullback = 0
     cutSettledEmitted = false
     cutSettlePending = false
     clearTimeout(cutSettleTimer)
@@ -676,7 +784,10 @@ export async function start(
     canvas.dataset.ready = 'false'
     done = false
     resetView()
-    if (specimen)
+    if (specimen) {
+      const spawnRot = expCam?.spawnYaw
+        ? new T.Quaternion().setFromAxisAngle(new V(0, 1, 0), expCam.spawnYaw)
+        : new T.Quaternion()
       createPart(
         specimen,
         new V(
@@ -687,21 +798,40 @@ export async function start(
               ? carrot.radius + 0.09
               : avocado
                 ? avocado.radius + 0.08
-                : banana!.radius + 0.1,
+                : banana
+                  ? banana.radius + 0.1
+                  : -bounds.min.y + 0.04,
           0,
         ),
-        new T.Quaternion(),
+        spawnRot,
         false,
       )
-    else create(new V(0, radii.y + 0.07, 0), new T.Quaternion(), fruit!.whole)
+    } else create(new V(0, radii.y + 0.07, 0), new T.Quaternion(), fruit!.whole)
     if (preSettle) {
       // Pre-settle synchronously before the first frame so items start rock-still on the board.
       const body = pieces[0].body
+      // For spherical balls with eccentric valves, keep high pre-settle damping so they settle in place without rolling away.
+      if (kind === 'soccer-ball') {
+        body.setLinearDamping(14)
+        body.setAngularDamping(18)
+      }
       for (let step = 0; step < 720 && !body.isSleeping(); step++) {
         world.step()
         stepSettleCheck()
       }
+      if (kind === 'soccer-ball') {
+        body.setLinearDamping(4)
+        body.setAngularDamping(7)
+      }
       if (!body.isSleeping()) {
+        body.setLinvel({ x: 0, y: 0, z: 0 }, false)
+        body.setAngvel({ x: 0, y: 0, z: 0 }, false)
+        body.sleep()
+      }
+      // Recenter expansion items horizontally on the board after natural equilibrium settle.
+      if (isExpansion) {
+        const cur = body.translation()
+        body.setTranslation({ x: 0, y: cur.y, z: 0 }, false)
         body.setLinvel({ x: 0, y: 0, z: 0 }, false)
         body.setAngvel({ x: 0, y: 0, z: 0 }, false)
         body.sleep()
@@ -993,7 +1123,7 @@ export async function start(
     else if (!touched && hitPath(path.length - 1)) touched = true
     // Trigger immediately once a valid stroke has crossed and exited the fruit.
     if (
-      !curved &&
+      !multiLobe &&
       stable >= 0.2 &&
       touched &&
       !inside &&
@@ -1251,14 +1381,12 @@ export async function start(
     options,
   )
   window.addEventListener('blur', cancel, options)
-  window.addEventListener(
-    'resize',
-    () => {
-      cancel()
-      resize()
-    },
-    options,
-  )
+  const onViewportResize = () => {
+    cancel()
+    resize()
+  }
+  window.addEventListener('resize', onViewportResize, options)
+  window.visualViewport?.addEventListener('resize', onViewportResize, options)
   const origin = new V()
   let physicsMs = 0
   const frameTimes: number[] = []
@@ -1278,7 +1406,7 @@ export async function start(
   renderer.compile(pieces[0].group, lens, preview)
 
   function simulate(time: number, elapsed: number) {
-    if (done && !reduced.matches) {
+    if (done && !reduced.matches && pullback < 1) {
       const progress = apple
         ? clamp((time - separatedAt) / 510, 0, 1)
         : carrot
@@ -1286,7 +1414,13 @@ export async function start(
           : avocado
             ? clamp((time - separatedAt - 180) / 620, 0, 1)
             : clamp((time - separatedAt - 380) / (curved ? 640 : 870), 0, 1)
-      if (progress) view(progress * progress * (3 - 2 * progress))
+      const eased = progress * progress * (3 - 2 * progress)
+      if (eased !== pullback) {
+        pullback = eased
+        view(pullback)
+      }
+    }
+    if (done && !reduced.matches) {
       acc += elapsed * (curved ? 0.7 : carrot ? 0.55 : avocado ? 0.52 : 0.5)
     } else acc += elapsed
     const stepStart = import.meta.env.DEV ? performance.now() : 0
@@ -1294,27 +1428,38 @@ export async function start(
       if (tools.moving) tools.step()
       world.step()
       if (!done) stepSettleCheck()
-      else if (!cutSettledEmitted && separatedAt > 0) {
+      else if (separatedAt > 0) {
         const sinceCut = performance.now() - separatedAt
         let allCalm = pieces.length > 0
-        for (const { body } of pieces) {
+        for (let i = 0; i < pieces.length; i++) {
+          const { body } = pieces[i]
           const p = body.translation()
           if (p.y < -0.5 || body.isSleeping()) continue
           const lv = body.linvel()
           const av = body.angvel()
           const speed = Math.hypot(lv.x, lv.y, lv.z)
           const spin = Math.hypot(av.x, av.y, av.z)
-          // Gently damp low-speed rocking after the halves have landed so they settle cleanly on the board.
-          if (sinceCut > 650 && speed < 0.65 && spin < 0.95) {
-            body.setLinearDamping(12)
-            body.setAngularDamping(16)
+          // Smoothly damp low-speed rocking after the halves land, then sleep them so compound hulls never jitter.
+          if (sinceCut > 550 && speed < 0.72 && spin < 1.05) {
+            body.setLinearDamping(14)
+            body.setAngularDamping(20)
           }
-          if (speed >= 0.18 || spin >= 0.25) {
-            allCalm = false
+          const calm = speed < 0.18 && spin < 0.25
+          const slowRock = sinceCut > 1400 && speed < 0.42 && spin < 0.62
+          if (calm || slowRock) pieceQuiet[i] = (pieceQuiet[i] ?? 0) + world.timestep
+          else pieceQuiet[i] = 0
+          if (pieceQuiet[i] >= 0.22 || (sinceCut > 2400 && speed < 0.65 && spin < 0.9)) {
+            body.setLinvel({ x: 0, y: 0, z: 0 }, false)
+            body.setAngvel({ x: 0, y: 0, z: 0 }, false)
+            body.sleep()
+            continue
           }
+          if (!calm) allCalm = false
         }
-        if (allCalm) cutQuiet += world.timestep
-        else cutQuiet = 0
+        if (!cutSettledEmitted) {
+          if (allCalm) cutQuiet += world.timestep
+          else cutQuiet = 0
+        }
       }
       acc -= world.timestep
     }
@@ -1406,7 +1551,11 @@ export async function start(
       resize()
     }
     // Keep the stroke overlay responsive without redrawing a static 3D scene.
-    const moving = done || !pieces[0].body.isSleeping() || (tools.blocked ? tools.moving : stable < 0.2)
+    const piecesActive = done && pieces.some(({ body }) => !body.isSleeping() && body.translation().y > -4)
+    const pullingBack = done && !reduced.matches && pullback < 1
+    const moving = done
+      ? pullingBack || piecesActive || !cutSettledEmitted
+      : !pieces[0].body.isSleeping() || (tools.blocked ? tools.moving : stable < 0.2)
     if (moving) {
       simulate(time, clamp(elapsed / 1000, 0, 0.1))
       renderer.shadowMap.needsUpdate = true
@@ -1529,6 +1678,7 @@ export async function start(
       generation++
       worker?.stop()
       listeners.abort()
+      document.documentElement.style.removeProperty('--coast')
       cancel()
       clearTimeout(noteTimer)
       clearTimeout(cutSettleTimer)

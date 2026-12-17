@@ -1,0 +1,18 @@
+{
+  "id": "mystery-gift",
+  "name": { "zh": "神秘盲盒礼盒", "en": "Mystery Gift" },
+  "version": 1,
+  "format": 1,
+  "generator": "hidden-weight-gift-box",
+  "thumbnail": "thumbnail.svg",
+  "unit": "dm",
+  "axis": "+Y",
+  "collision": "segmented-convex-hulls",
+  "levelSeed": 42,
+  "difficulty": 2.1,
+  "massRangeG": [180, 740],
+  "size": [0.76, 0.86],
+  "friction": 0.78,
+  "restitution": 0.06,
+  "effects": "wood"
+}

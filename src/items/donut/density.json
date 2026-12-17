@@ -1,0 +1,6 @@
+{
+  "unit": "g/dm³",
+  "dough": { "density": 380, "material": 0 },
+  "frosting": { "density": 860, "material": 1 },
+  "jam": { "density": 1320, "material": 2 }
+}

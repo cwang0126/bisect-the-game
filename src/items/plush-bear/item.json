@@ -1,0 +1,19 @@
+{
+  "id": "plush-bear",
+  "name": { "zh": "毛绒泰迪熊", "en": "Plush Bear" },
+  "version": 1,
+  "format": 1,
+  "generator": "stuffed-plush-bear",
+  "thumbnail": "thumbnail.svg",
+  "unit": "dm",
+  "axis": "+Y",
+  "collision": "segmented-convex-hulls",
+  "levelSeed": 42,
+  "difficulty": 2.0,
+  "massRangeG": [110, 360],
+  "height": [1.18, 1.34],
+  "radius": [0.39, 0.45],
+  "friction": 0.86,
+  "restitution": 0.08,
+  "effects": "fabric"
+}

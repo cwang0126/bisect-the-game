@@ -199,8 +199,8 @@ export function levelById(id: string | null | undefined) {
   return id ? byId.get(id) ?? null : null
 }
 
-export function firstLevelOfKind(kind: Kind) {
-  return campaign.find((level) => level.chapter === 1 && level.kind === kind)!
+export function firstLevelOfKind(kind: Kind): LevelConfig | null {
+  return campaign.find((level) => level.chapter === 1 && level.kind === kind) ?? null
 }
 
 export function nextLevel(id: string | null | undefined) {

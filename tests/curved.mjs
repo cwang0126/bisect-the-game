@@ -140,10 +140,10 @@ try {
     assert.equal(await page.evaluate(() => localStorage.getItem('best:banana:42')), '99.99')
     await retry()
     await home()
-    await link('返回西瓜关卡', 'Back to level 1-1').click()
-    await ready()
+    await link('返回物品选择', 'Back to items').click()
+    await page.locator('.practice-view').waitFor()
     assert.equal(new URL(page.url()).searchParams.has('seed'), false)
-    assert.match(await page.locator('.level').innerText(), /1-1/)
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'practice')
     await page.close()
   }
   assert.deepEqual(errors, [])

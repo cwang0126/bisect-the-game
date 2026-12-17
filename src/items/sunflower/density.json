@@ -1,0 +1,6 @@
+{
+  "unit": "g/dm³",
+  "disk": { "density": 1360, "material": 0 },
+  "petals": { "density": 420, "material": 1 },
+  "stem": { "density": 520, "material": 2 }
+}

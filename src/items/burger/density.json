@@ -1,0 +1,6 @@
+{
+  "unit": "g/dm³",
+  "bun": { "density": 340, "material": 0 },
+  "patty": { "density": 1240, "material": 1 },
+  "toppings": { "density": 880, "material": 2 }
+}

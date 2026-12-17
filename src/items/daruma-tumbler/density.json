@@ -1,0 +1,5 @@
+{
+  "unit": "g/dm³",
+  "shell": { "density": 680, "material": 0 },
+  "ballast": { "density": 5600, "material": 1 }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "sunflower",
+  "name": { "zh": "向日葵", "en": "Sunflower" },
+  "version": 1,
+  "format": 1,
+  "generator": "stemmed-sunflower",
+  "thumbnail": "thumbnail.svg",
+  "unit": "dm",
+  "axis": "+X",
+  "collision": "segmented-convex-hulls",
+  "levelSeed": 42,
+  "difficulty": 1.7,
+  "massRangeG": [85, 680],
+  "headRadius": [0.50, 0.56],
+  "stemLength": [0.92, 1.08],
+  "bend": [-0.14, 0.16],
+  "friction": 0.78,
+  "restitution": 0.05,
+  "effects": "petal"
+}

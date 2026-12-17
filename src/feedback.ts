@@ -1,4 +1,4 @@
-import type { Kind } from './scenario'
+import { items, type Kind } from './scenario'
 import type { Result } from './model'
 
 export const defaults = { music: 24, effects: 75, voice: 0, vibration: false }
@@ -244,10 +244,11 @@ export function slashSound(kind: Kind) {
   const apple = kind === 'apple'
   const carrot = kind === 'carrot'
   const avocado = kind === 'avocado'
+  const effectsKey = 'effects' in items[kind] ? String((items[kind] as { effects?: string }).effects ?? '') : ''
   ducked = true
   levels()
   if (settings.vibration && !document.hidden)
-    navigator.vibrate?.(banana ? 12 : carrot ? 18 : avocado ? 22 : 24)
+    navigator.vibrate?.(banana || effectsKey === 'fabric' ? 12 : carrot ? 18 : avocado ? 22 : 24)
   if (!audio || !noise || muted || !settings.effects || document.hidden) return
   const t = audio.currentTime
   const source = audio.createBufferSource()
@@ -255,16 +256,56 @@ export function slashSound(kind: Kind) {
   const filter = audio.createBiquadFilter()
   filter.type = 'bandpass'
   filter.frequency.setValueAtTime(
-    carrot ? 5600 : apple ? 5200 : avocado ? 3400 : banana ? 2700 : 4200,
+    effectsKey === 'air'
+      ? 6200
+      : effectsKey === 'ceramic' || effectsKey === 'metal'
+        ? 4800
+        : effectsKey === 'fabric'
+          ? 2200
+          : carrot
+            ? 5600
+            : apple
+              ? 5200
+              : avocado
+                ? 3400
+                : banana
+                  ? 2700
+                  : 4200,
     t,
   )
   filter.frequency.exponentialRampToValueAtTime(
-    banana ? 720 : carrot ? 520 : avocado ? 360 : 390,
+    effectsKey === 'air'
+      ? 1800
+      : effectsKey === 'fabric'
+        ? 620
+        : banana
+          ? 720
+          : carrot
+            ? 520
+            : avocado
+              ? 360
+              : 390,
     t + 0.25,
   )
   source.connect(filter)
-  play(source, filter, banana ? 0.38 : avocado ? 0.56 : 0.6, 0.32, 0, 'effects')
-  tone(banana ? 700 : carrot ? 1120 : avocado ? 620 : 960, avocado ? 115 : 135, avocado ? 0.22 : 0.21)
+  play(source, filter, banana || effectsKey === 'fabric' ? 0.36 : avocado ? 0.56 : 0.6, 0.32, 0, 'effects')
+  tone(
+    effectsKey === 'ceramic'
+      ? 1680
+      : effectsKey === 'metal'
+        ? 1920
+        : effectsKey === 'fabric'
+          ? 480
+          : banana
+            ? 700
+            : carrot
+              ? 1120
+              : avocado
+                ? 620
+                : 960,
+    effectsKey === 'ceramic' ? 420 : effectsKey === 'metal' ? 680 : avocado ? 115 : 135,
+    avocado ? 0.22 : 0.21,
+  )
   tone(
     banana ? 310 : carrot ? 240 : avocado ? 190 : 155,
     carrot ? 88 : avocado ? 62 : 58,
@@ -272,7 +313,54 @@ export function slashSound(kind: Kind) {
     banana ? 0.32 : carrot ? 0.36 : avocado ? 0.42 : 0.49,
     carrot ? 0.13 : avocado ? 0.16 : 0.17,
   )
-  if (carrot) {
+  if (effectsKey === 'air') {
+    // Hollow rubber pop + escaping air hiss.
+    tone(290, 95, 0.11, 0.02, 0.2)
+    const hiss = audio.createBufferSource()
+    hiss.buffer = noise
+    const high = audio.createBiquadFilter()
+    high.type = 'highpass'
+    high.frequency.setValueAtTime(3600, t + 0.04)
+    hiss.connect(high)
+    play(hiss, high, 0.38, 0.24, 0.04, 'effects')
+  } else if (effectsKey === 'fizz') {
+    // Bottle clink + fizzy splash bubbles.
+    tone(1420, 720, 0.09, 0.03, 0.15)
+    for (let i = 0; i < 4; i++) tone(620 + i * 170, 1540 + i * 120, 0.06, 0.07 + i * 0.035, 0.06)
+  } else if (effectsKey === 'ceramic') {
+    // Crisp porcelain ping harmonics.
+    tone(2420, 2180, 0.14, 0.025, 0.14)
+    tone(3840, 3420, 0.11, 0.04, 0.09)
+  } else if (effectsKey === 'fabric') {
+    // Soft muffled cloth snip.
+    const snip = audio.createBufferSource()
+    snip.buffer = noise
+    const soft = audio.createBiquadFilter()
+    soft.type = 'bandpass'
+    soft.frequency.setValueAtTime(1600, t + 0.04)
+    snip.connect(soft)
+    play(snip, soft, 0.32, 0.08, 0.04, 'effects')
+  } else if (effectsKey === 'petal') {
+    // Crisp stem snap + soft fluttering chimes.
+    tone(2100, 580, 0.06, 0.045, 0.15)
+    tone(1480, 920, 0.08, 0.09, 0.07)
+  } else if (effectsKey === 'bakery') {
+    // Soft crust crackle.
+    tone(920, 260, 0.09, 0.04, 0.12)
+    tone(1320, 440, 0.06, 0.08, 0.08)
+  } else if (effectsKey === 'metal') {
+    // Bell-like metallic ring.
+    tone(2640, 2580, 0.22, 0.02, 0.13)
+    tone(4120, 3980, 0.16, 0.03, 0.08)
+  } else if (effectsKey === 'wood') {
+    // Hardwood knock.
+    tone(560, 190, 0.1, 0.035, 0.19)
+    tone(1120, 340, 0.07, 0.055, 0.11)
+  } else if (effectsKey === 'rubber') {
+    // Elastic squeak + hollow bounce.
+    tone(680, 1280, 0.08, 0.03, 0.13)
+    tone(320, 120, 0.11, 0.09, 0.14)
+  } else if (carrot) {
     // Short high-band noise burst and bright snap transients for a crisp carrot break.
     const snap = audio.createBufferSource()
     snap.buffer = noise

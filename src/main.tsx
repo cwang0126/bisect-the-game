@@ -387,15 +387,23 @@ function Play({
     view: 'play',
     scenario: practiceScenario(kind, nextPracticeSeed),
   }
-  const baseLevel = firstLevelOfKind(kind)
-  const returnBaseRoute: Route = {
-    view: 'play',
-    scenario: levelScenario(baseLevel),
-  }
+  const practiceListRoute: Route = { view: 'practice' }
   const firstMelonRoute: Route = {
     view: 'play',
-    scenario: levelScenario(firstLevelOfKind('watermelon')),
+    scenario: levelScenario(firstLevelOfKind('watermelon')!),
   }
+  const zhCounter =
+    curved || kind === 'carrot' || kind === 'toothpaste-tube'
+      ? '换一根'
+      : kind === 'sunflower'
+        ? '换一朵'
+        : kind === 'drink-bottle' || kind === 'bowling-pin'
+          ? '换一瓶'
+          : kind === 'plush-bear' || kind === 'rubber-duck'
+            ? '换一只'
+            : kind === 'apple' || kind === 'avocado' || kind === 'watermelon'
+              ? '换一颗'
+              : '换一个'
 
   function navLink(route: Route, afterClick?: () => void) {
     return (e: MouseEvent<HTMLAnchorElement>) => {
@@ -658,25 +666,26 @@ function Play({
                   setNextPracticeSeed(randomSeed([nextPracticeSeed, scenario.seed, items[kind].levelSeed])),
                 )}
               >
-                {en ? 'New ' + item : (curved || kind === 'carrot' ? '换一根' : '换一颗') + item}
+                {en ? 'New ' + item : zhCounter + item}
               </a>
-              {practice && isUnlocked(save, baseLevel.id) && (
+              {practice ? (
                 <a
                   className="switch-item"
-                  href={routeUrl(returnBaseRoute, location.href).href}
-                  onClick={navLink(returnBaseRoute)}
+                  href={routeUrl(practiceListRoute, location.href).href}
+                  onClick={navLink(practiceListRoute)}
                 >
-                  {en ? 'Back to level ' + baseLevel.id : '返回' + items[kind].name.zh + '关卡'}
+                  {en ? 'Back to items' : '返回物品选择'}
                 </a>
-              )}
-              {(practice || levelId !== '1-1') && !(practice && kind === 'watermelon') && (
-                <a
-                  className="switch-item"
-                  href={routeUrl(firstMelonRoute, location.href).href}
-                  onClick={navLink(firstMelonRoute)}
-                >
-                  {en ? 'Back to level 1-1' : '返回西瓜关卡'}
-                </a>
+              ) : (
+                levelId !== '1-1' && (
+                  <a
+                    className="switch-item"
+                    href={routeUrl(firstMelonRoute, location.href).href}
+                    onClick={navLink(firstMelonRoute)}
+                  >
+                    {en ? 'Back to level 1-1' : '返回西瓜关卡'}
+                  </a>
+                )
               )}
             </div>
           </section>
@@ -969,7 +978,7 @@ function App() {
   const helpScenario: Scenario =
     route.view === 'play'
       ? route.scenario
-      : levelScenario(firstLevelOfKind('watermelon'))
+      : levelScenario(firstLevelOfKind('watermelon')!)
   const { modes, help } = labels(lang, touch, helpScenario)
 
   const circle = (name: string, glyph: ReactNode, fn: () => void) => (

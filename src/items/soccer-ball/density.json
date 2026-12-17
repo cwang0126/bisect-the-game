@@ -1,0 +1,5 @@
+{
+  "unit": "g/dm³",
+  "shell": { "density": 960, "material": 0 },
+  "valve": { "density": 3100, "material": 1 }
+}

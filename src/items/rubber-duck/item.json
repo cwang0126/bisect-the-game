@@ -1,0 +1,19 @@
+{
+  "id": "rubber-duck",
+  "name": { "zh": "橡胶小黄鸭", "en": "Rubber Duck" },
+  "version": 1,
+  "format": 1,
+  "generator": "hollow-rubber-duck",
+  "thumbnail": "thumbnail.svg",
+  "unit": "dm",
+  "axis": "+X",
+  "collision": "segmented-convex-hulls",
+  "levelSeed": 42,
+  "difficulty": 1.9,
+  "massRangeG": [120, 580],
+  "length": [1.02, 1.18],
+  "radius": [0.34, 0.39],
+  "friction": 0.8,
+  "restitution": 0.16,
+  "effects": "rubber"
+}

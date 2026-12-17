@@ -210,7 +210,7 @@ try {
         await m.locator('.practice-view').evaluate((el) => el.scrollWidth <= el.clientWidth),
         `Practice view horizontal overflow at ${width}x${height}`,
       )
-      assert.equal(await m.locator('.practice-card').count(), 5)
+      assert.equal(await m.locator('.practice-card').count(), 20)
       await m.locator('[data-practice-kind="apple"]').click()
       await m.waitForSelector('#scene[data-ready=true]')
       const sp = new URL(m.url()).searchParams

@@ -28,7 +28,7 @@ import {
   type MatchState,
   type ScoringMode,
 } from './match'
-import { items, kinds, randomSeed, type Kind } from './scenario'
+import { classicKinds, items, kinds, randomSeed, type Kind } from './scenario'
 
 type Props = {
   lang: Language
@@ -642,8 +642,39 @@ export function MatchSetup({
           </div>
 
           <div className="pool-block">
-            <span className="rule-label">{en ? 'Fruit pool (at least 1)' : '物品池（至少选 1 种）'}</span>
-            <div className="pool-chips" role="group" aria-label={en ? 'Fruit pool' : '物品池'}>
+            <div className="preview-head">
+              <span className="rule-label">
+                {en
+                  ? `Item pool (${config.itemPool.length}/${kinds.length}, at least 1)`
+                  : `物品池（已选 ${config.itemPool.length}/${kinds.length}，至少选 1 种）`}
+              </span>
+              <div className="roster-btns">
+                <button
+                  className="mini-btn"
+                  onClick={() => setConfig((prev) => ({ ...prev, itemPool: [...kinds] }))}
+                >
+                  {en ? 'All' : '全选'}
+                </button>
+                <button
+                  className="mini-btn"
+                  onClick={() => setConfig((prev) => ({ ...prev, itemPool: [...classicKinds] }))}
+                >
+                  {en ? 'Classic 5' : '经典 5 蔬果'}
+                </button>
+                <button
+                  className="mini-btn"
+                  onClick={() =>
+                    setConfig((prev) => ({
+                      ...prev,
+                      itemPool: kinds.filter((k) => !(classicKinds as readonly string[]).includes(k)),
+                    }))
+                  }
+                >
+                  {en ? 'Everyday 15' : '扩展 15 日常'}
+                </button>
+              </div>
+            </div>
+            <div className="pool-chips" role="group" aria-label={en ? 'Item pool' : '物品池'}>
               {kinds.map((kind) => {
                 const selected = config.itemPool.includes(kind)
                 return (

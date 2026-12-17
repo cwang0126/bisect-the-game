@@ -54,7 +54,8 @@ export function reference({ source, normal, constant }: Search): Reference | nul
     return delta
   }
   check(constant)
-  const intervals = source.id === 'banana' || source.id === 'carrot' ? 14 : 1
+  const intervals =
+    source.id === 'watermelon' || source.id === 'apple' || source.id === 'avocado' ? 1 : 14
   let left = lo
   let prev = -Infinity
   for (let i = 1; i <= intervals; i++) {

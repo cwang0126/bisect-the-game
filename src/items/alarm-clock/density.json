@@ -1,0 +1,7 @@
+{
+  "unit": "g/dm³",
+  "casing": { "density": 1550, "material": 0 },
+  "gears": { "density": 4800, "material": 1 },
+  "brass": { "density": 3600, "material": 2 },
+  "chamber": { "density": 120, "material": 3 }
+}

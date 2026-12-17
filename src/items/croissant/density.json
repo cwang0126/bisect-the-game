@@ -1,0 +1,5 @@
+{
+  "unit": "g/dm³",
+  "pastry": { "density": 460, "material": 0 },
+  "filling": { "density": 1280, "material": 1 }
+}

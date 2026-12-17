@@ -1,0 +1,6 @@
+{
+  "unit": "g/dm³",
+  "box": { "density": 540, "material": 0 },
+  "foam": { "density": 110, "material": 1 },
+  "treasure": { "density": 4200, "material": 2 }
+}

@@ -1,0 +1,5 @@
+{
+  "unit": "g/dm³",
+  "ceramic": { "density": 2250, "material": 0 },
+  "coffee": { "density": 1020, "material": 1 }
+}

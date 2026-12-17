@@ -1,0 +1,7 @@
+{
+  "unit": "g/dm³",
+  "crust": { "density": 1120, "material": 0 },
+  "sponge": { "density": 380, "material": 1 },
+  "cream": { "density": 620, "material": 2 },
+  "strawberry": { "density": 1060, "material": 3 }
+}

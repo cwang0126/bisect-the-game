@@ -1,0 +1,19 @@
+{
+  "id": "toothpaste-tube",
+  "name": { "zh": "牙膏管", "en": "Toothpaste Tube" },
+  "version": 1,
+  "format": 1,
+  "generator": "squeezed-toothpaste-tube",
+  "thumbnail": "thumbnail.svg",
+  "unit": "dm",
+  "axis": "+X",
+  "collision": "segmented-convex-hulls",
+  "levelSeed": 42,
+  "difficulty": 1.5,
+  "massRangeG": [95, 580],
+  "length": [1.68, 1.88],
+  "radius": [0.27, 0.31],
+  "friction": 0.72,
+  "restitution": 0.06,
+  "effects": "fizz"
+}

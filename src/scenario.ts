@@ -3,13 +3,105 @@ import apple from './items/apple/item.json'
 import carrot from './items/carrot/item.json'
 import avocado from './items/avocado/item.json'
 import banana from './items/banana/item.json'
+import soccerBall from './items/soccer-ball/item.json'
+import drinkBottle from './items/drink-bottle/item.json'
+import coffeeMug from './items/coffee-mug/item.json'
+import plushBear from './items/plush-bear/item.json'
+import sunflower from './items/sunflower/item.json'
+import donut from './items/donut/item.json'
+import cakeSlice from './items/cake-slice/item.json'
+import burger from './items/burger/item.json'
+import croissant from './items/croissant/item.json'
+import darumaTumbler from './items/daruma-tumbler/item.json'
+import mysteryGift from './items/mystery-gift/item.json'
+import toothpasteTube from './items/toothpaste-tube/item.json'
+import rubberDuck from './items/rubber-duck/item.json'
+import bowlingPin from './items/bowling-pin/item.json'
+import alarmClock from './items/alarm-clock/item.json'
 import type { Chapter } from './model'
 import type { MatchPreset } from './match'
 import { firstLevelOfKind, levelById, type LevelConfig } from './levels'
 
-export const items = { watermelon, apple, carrot, avocado, banana }
+export const items = {
+  watermelon,
+  apple,
+  carrot,
+  avocado,
+  banana,
+  'soccer-ball': soccerBall,
+  'drink-bottle': drinkBottle,
+  'coffee-mug': coffeeMug,
+  'plush-bear': plushBear,
+  sunflower,
+  donut,
+  'cake-slice': cakeSlice,
+  burger,
+  croissant,
+  'daruma-tumbler': darumaTumbler,
+  'mystery-gift': mysteryGift,
+  'toothpaste-tube': toothpasteTube,
+  'rubber-duck': rubberDuck,
+  'bowling-pin': bowlingPin,
+  'alarm-clock': alarmClock,
+}
 export type Kind = keyof typeof items
-export const kinds = ['watermelon', 'apple', 'carrot', 'avocado', 'banana'] as const
+export const classicKinds = ['watermelon', 'apple', 'carrot', 'avocado', 'banana'] as const
+export const kinds = [
+  'watermelon',
+  'apple',
+  'carrot',
+  'avocado',
+  'banana',
+  'soccer-ball',
+  'drink-bottle',
+  'coffee-mug',
+  'plush-bear',
+  'sunflower',
+  'donut',
+  'cake-slice',
+  'burger',
+  'croissant',
+  'daruma-tumbler',
+  'mystery-gift',
+  'toothpaste-tube',
+  'rubber-duck',
+  'bowling-pin',
+  'alarm-clock',
+] as const
+
+export type ItemCategory = 'all' | 'classic' | 'core' | 'bakery' | 'mystery' | 'lifestyle'
+export const itemCategories: readonly {
+  id: ItemCategory
+  label: { zh: string; en: string }
+  kinds?: readonly Kind[]
+}[] = [
+  { id: 'all', label: { zh: '全部物品', en: 'All Items' } },
+  {
+    id: 'classic',
+    label: { zh: '经典蔬果', en: 'Fruits & Veg' },
+    kinds: classicKinds,
+  },
+  {
+    id: 'core',
+    label: { zh: '核心日常', en: 'Everyday Core' },
+    kinds: ['soccer-ball', 'drink-bottle', 'coffee-mug', 'plush-bear', 'sunflower'],
+  },
+  {
+    id: 'bakery',
+    label: { zh: '烘焙美食', en: 'Bakery & Food' },
+    kinds: ['donut', 'cake-slice', 'burger', 'croissant'],
+  },
+  {
+    id: 'mystery',
+    label: { zh: '重心盲测', en: 'Balance & Mystery' },
+    kinds: ['daruma-tumbler', 'mystery-gift', 'toothpaste-tube'],
+  },
+  {
+    id: 'lifestyle',
+    label: { zh: '趣味运动', en: 'Toys & Sports' },
+    kinds: ['rubber-duck', 'bowling-pin', 'alarm-clock'],
+  },
+]
 
 export type Scenario = {
   kind: Kind
@@ -105,6 +197,12 @@ export function parseRoute(search: string, isDev: boolean): Route {
   if (validItem || requestedSeed !== null || toolOverride !== null) {
     const kind: Kind = validItem ?? 'watermelon'
     const base = firstLevelOfKind(kind)
+    if (!base) {
+      return {
+        view: 'play',
+        scenario: practiceScenario(kind, requestedSeed ?? items[kind].levelSeed, { toolOverride }),
+      }
+    }
     if (requestedSeed !== null && requestedSeed !== base.seed) {
       return { view: 'play', scenario: practiceScenario(kind, requestedSeed, { toolOverride }) }
     }

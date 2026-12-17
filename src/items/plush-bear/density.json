@@ -1,0 +1,6 @@
+{
+  "unit": "g/dm³",
+  "fabric": { "density": 340, "material": 0 },
+  "cotton": { "density": 130, "material": 1 },
+  "pellets": { "density": 2150, "material": 2 }
+}

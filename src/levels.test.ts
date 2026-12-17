@@ -8,7 +8,7 @@ import {
   levelsInChapter,
   nextLevel,
 } from './levels'
-import { items, kinds, levelScenario, parseRoute, practiceScenario, routeUrl } from './scenario'
+import { classicKinds, items, levelScenario, parseRoute, practiceScenario, routeUrl } from './scenario'
 import { thresholds } from './model'
 import { watermelon } from './items/watermelon'
 import { appleParameters } from './items/apple'
@@ -29,7 +29,7 @@ describe('15-level solo campaign configuration', () => {
       '3-1', '3-2', '3-3', '3-4', '3-5',
     ])
     for (const ch of [1, 2, 3] as const) {
-      expect(levelsInChapter(ch).map((l) => l.kind)).toEqual([...kinds])
+      expect(levelsInChapter(ch).map((l) => l.kind)).toEqual([...classicKinds])
     }
     expect(campaign.map((l) => l.timeLimit)).toEqual([
       null, null, null, null, null,
@@ -50,7 +50,8 @@ describe('15-level solo campaign configuration', () => {
     expect(nextLevel('1-5')?.id).toBe('2-1')
     expect(nextLevel('3-5')).toBeNull()
     expect(levelById('2-4')?.kind).toBe('avocado')
-    expect(firstLevelOfKind('banana').id).toBe('1-5')
+    expect(firstLevelOfKind('banana')?.id).toBe('1-5')
+    expect(firstLevelOfKind('soccer-ball')).toBeNull()
   })
 
   test('chapter 2 and 3 seeds do not collide with chapter 1 or regression practice seeds', () => {
@@ -164,6 +165,17 @@ describe('route parsing and serialization', () => {
       expect(practice.scenario).toMatchObject({
         kind: 'watermelon',
         seed: 2026,
+        practice: true,
+        levelId: null,
+      })
+    }
+
+    const expansionDirect = parseRoute('?item=soccer-ball', false)
+    expect(expansionDirect.view).toBe('play')
+    if (expansionDirect.view === 'play') {
+      expect(expansionDirect.scenario).toMatchObject({
+        kind: 'soccer-ball',
+        seed: 42,
         practice: true,
         levelId: null,
       })

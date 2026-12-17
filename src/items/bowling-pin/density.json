@@ -1,0 +1,6 @@
+{
+  "unit": "g/dm³",
+  "shell": { "density": 1180, "material": 0 },
+  "maple": { "density": 740, "material": 1 },
+  "baseWeight": { "density": 5800, "material": 2 }
+}

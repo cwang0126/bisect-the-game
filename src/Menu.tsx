@@ -7,6 +7,21 @@ import appleIcon from './items/apple/thumbnail.svg'
 import carrotIcon from './items/carrot/thumbnail.svg'
 import avocadoIcon from './items/avocado/thumbnail.svg'
 import bananaIcon from './items/banana/thumbnail.svg'
+import soccerBallIcon from './items/soccer-ball/thumbnail.svg'
+import drinkBottleIcon from './items/drink-bottle/thumbnail.svg'
+import coffeeMugIcon from './items/coffee-mug/thumbnail.svg'
+import plushBearIcon from './items/plush-bear/thumbnail.svg'
+import sunflowerIcon from './items/sunflower/thumbnail.svg'
+import donutIcon from './items/donut/thumbnail.svg'
+import cakeSliceIcon from './items/cake-slice/thumbnail.svg'
+import burgerIcon from './items/burger/thumbnail.svg'
+import croissantIcon from './items/croissant/thumbnail.svg'
+import darumaTumblerIcon from './items/daruma-tumbler/thumbnail.svg'
+import mysteryGiftIcon from './items/mystery-gift/thumbnail.svg'
+import toothpasteTubeIcon from './items/toothpaste-tube/thumbnail.svg'
+import rubberDuckIcon from './items/rubber-duck/thumbnail.svg'
+import bowlingPinIcon from './items/bowling-pin/thumbnail.svg'
+import alarmClockIcon from './items/alarm-clock/thumbnail.svg'
 
 export const fruitIcons: Record<Kind, string | null> = {
   watermelon: null,
@@ -14,6 +29,21 @@ export const fruitIcons: Record<Kind, string | null> = {
   carrot: carrotIcon,
   avocado: avocadoIcon,
   banana: bananaIcon,
+  'soccer-ball': soccerBallIcon,
+  'drink-bottle': drinkBottleIcon,
+  'coffee-mug': coffeeMugIcon,
+  'plush-bear': plushBearIcon,
+  sunflower: sunflowerIcon,
+  donut: donutIcon,
+  'cake-slice': cakeSliceIcon,
+  burger: burgerIcon,
+  croissant: croissantIcon,
+  'daruma-tumbler': darumaTumblerIcon,
+  'mystery-gift': mysteryGiftIcon,
+  'toothpaste-tube': toothpasteTubeIcon,
+  'rubber-duck': rubberDuckIcon,
+  'bowling-pin': bowlingPinIcon,
+  'alarm-clock': alarmClockIcon,
 }
 
 export function FruitBadge({ kind }: { kind: Kind }) {

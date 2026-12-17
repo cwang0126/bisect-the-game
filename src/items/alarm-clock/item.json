@@ -1,0 +1,19 @@
+{
+  "id": "alarm-clock",
+  "name": { "zh": "双铃复古闹钟", "en": "Alarm Clock" },
+  "version": 1,
+  "format": 1,
+  "generator": "twin-bell-alarm-clock",
+  "thumbnail": "thumbnail.svg",
+  "unit": "dm",
+  "axis": "+Y",
+  "collision": "segmented-convex-hulls",
+  "levelSeed": 42,
+  "difficulty": 2.0,
+  "massRangeG": [220, 1020],
+  "radius": [0.46, 0.53],
+  "depth": [0.48, 0.54],
+  "friction": 0.75,
+  "restitution": 0.06,
+  "effects": "metal"
+}

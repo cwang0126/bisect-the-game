@@ -64,13 +64,9 @@ const legacyChapterOneKeys: readonly [string, string, Kind][] = [
 ]
 
 export function currentContentVersions(): Record<Kind, number> {
-  return {
-    watermelon: items.watermelon.version,
-    apple: items.apple.version,
-    carrot: items.carrot.version,
-    avocado: items.avocado.version,
-    banana: items.banana.version,
-  }
+  const versions = {} as Record<Kind, number>
+  for (const k of kinds) versions[k] = items[k].version
+  return versions
 }
 
 export function emptySave(): SaveData {
@@ -102,7 +98,7 @@ function finiteNonNeg(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0
 }
 
-function sanitizeRecord(raw: unknown, maxPoints = 200): LevelRecord | null {
+function sanitizeRecord(raw: unknown, maxPoints = 300): LevelRecord | null {
   if (!raw || typeof raw !== 'object') return null
   const r = raw as Record<string, unknown>
   if (!finiteNonNeg(r.bestPoints) || r.bestPoints > maxPoints + 0.001) return null
@@ -598,7 +594,7 @@ export function validateSaveImport(
       }
     }
     for (const [key, val] of Object.entries(obj.practice as Record<string, unknown>)) {
-      const match = key.match(/^([a-z]+):(\d+)$/)
+      const match = key.match(/^([a-z][a-z0-9-]*):(\d+)$/)
       if (!match || !kinds.includes(match[1] as Kind) || Number(match[2]) > 0xffffffff) {
         return {
           ok: false,
