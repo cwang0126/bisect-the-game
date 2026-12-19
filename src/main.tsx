@@ -799,13 +799,30 @@ function App() {
   }, [pwa.updateReady, route.view, modal])
 
   useEffect(() => {
+    const preventGesture = (e: Event) => e.preventDefault()
+    const preventPinchTouch = (e: TouchEvent) => {
+      if (e.touches.length > 1) e.preventDefault()
+    }
+    const preventPinchWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) e.preventDefault()
+    }
     window.addEventListener('pointerdown', unlock)
     window.addEventListener('keydown', unlock)
     document.addEventListener('visibilitychange', visibilityChanged)
+    document.addEventListener('gesturestart', preventGesture, { passive: false })
+    document.addEventListener('gesturechange', preventGesture, { passive: false })
+    document.addEventListener('gestureend', preventGesture, { passive: false })
+    document.addEventListener('touchmove', preventPinchTouch, { passive: false })
+    window.addEventListener('wheel', preventPinchWheel, { passive: false })
     return () => {
       window.removeEventListener('pointerdown', unlock)
       window.removeEventListener('keydown', unlock)
       document.removeEventListener('visibilitychange', visibilityChanged)
+      document.removeEventListener('gesturestart', preventGesture)
+      document.removeEventListener('gesturechange', preventGesture)
+      document.removeEventListener('gestureend', preventGesture)
+      document.removeEventListener('touchmove', preventPinchTouch)
+      window.removeEventListener('wheel', preventPinchWheel)
       disposeFeedback()
     }
   }, [])
